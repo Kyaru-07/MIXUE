@@ -2,11 +2,9 @@
 <!--
   context.xml 模板（可提交到仓库，不含真实密码）。
 
-  用法（任选其一，不要把真实密码提交到 GitHub）：
-  1. 推荐：没有 context.xml 时，把 <Resource> 片段贴到 Tomcat 的 conf/context.xml 的
-     <Context> 里（Eclipse 用的是 .metadata/.plugins/org.eclipse.wst.server.core/tmp0/conf/context.xml），
-     密码完全在仓库之外，所有应用共享这个数据源；
-  2. 或复制本文件为同目录下的 context.xml（已被 .gitignore 忽略），只对本应用生效。
+  用法：
+  复制本文件为同目录下的 context.xml，把 HOST / 用户名 / 密码换成自己的值。
+  context.xml 已被 .gitignore 忽略，不会提交到 GitHub，也只对本应用生效。
 -->
 <Context>
   <Resource name="jdbc/mixue" auth="Container"
