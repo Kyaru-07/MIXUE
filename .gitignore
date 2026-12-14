@@ -19,3 +19,7 @@ DeployedResources/
 Thumbs.db
 *.log
 logs/
+
+# 数据库连接配置（含密码），只留在本机，不提交
+context.xml
+**/META-INF/context.xml
