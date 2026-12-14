@@ -1,0 +1,21 @@
+# Java 编译产物
+*.class
+*.jar
+*.war
+*.ear
+
+# Eclipse / WTP 构建输出
+build/
+bin/
+DeployedResources/
+
+# IDEA / VSCode
+.idea/
+*.iml
+.vscode/
+
+# 系统文件与日志
+.DS_Store
+Thumbs.db
+*.log
+logs/
