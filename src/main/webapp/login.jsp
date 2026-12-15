@@ -19,6 +19,7 @@
 	
 	<form id="loginForm" method="post"
 		action="${pageContext.request.contextPath}/login">
+		<input type="hidden" name="from" value="${param.from}">
 		<div class="row">
 			<label for="username">用户名</label>
 			<input id="username" name="username" type="text" 
