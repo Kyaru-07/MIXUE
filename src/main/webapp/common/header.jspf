@@ -1,0 +1,12 @@
+<%@ page import="com.mixue.bean.Role,com.mixue.bean.User" %>
+<%
+    User headerUser = (User) session.getAttribute("loginUser");
+    Role headerRole = headerUser == null ? null : Role.of(headerUser.getRole());
+%>
+<div class="topbar">
+    <div class="who">
+        <%= headerUser == null ? "" : headerUser.getRealName() %>
+        <span><%= headerRole == null ? "" : headerRole.getLabel() %></span>
+    </div>
+    <a href="${pageContext.request.contextPath}/logout">退出登录</a>
+</div>

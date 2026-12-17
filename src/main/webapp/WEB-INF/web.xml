@@ -9,6 +9,41 @@
   <welcome-file-list>
     <welcome-file>index.jsp</welcome-file>
   </welcome-file-list>
+  
+    <filter>
+    <filter-name>encodingFilter</filter-name>
+    <filter-class>com.mixue.filter.EncodingFilter</filter-class>
+  </filter>
+  <filter>
+    <filter-name>loginFilter</filter-name>
+    <filter-class>com.mixue.filter.LoginFilter</filter-class>
+  </filter>
+  <filter>
+    <filter-name>authFilter</filter-name>
+    <filter-class>com.mixue.filter.AuthFilter</filter-class>
+  </filter>
+
+  <filter-mapping>
+    <filter-name>encodingFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>loginFilter</filter-name>
+    <url-pattern>/secure/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>authFilter</filter-name>
+    <url-pattern>/secure/*</url-pattern>
+  </filter-mapping>
+
+  <error-page>
+    <error-code>403</error-code>
+    <location>/403.jsp</location>
+  </error-page>
+  <error-page>
+    <error-code>404</error-code>
+    <location>/404.jsp</location>
+  </error-page>
 
   <resource-ref>
     <res-ref-name>jdbc/mixue</res-ref-name>
