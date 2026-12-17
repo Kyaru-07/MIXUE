@@ -18,17 +18,17 @@ public class Sale {
 	public void setId(int id) {
 		this.id = id;
 	}
-	public int getStore_id() {
+	public int getStoreId() {
 		return storeId;
 	}
-	public void setStore_id(int store_id) {
-		this.storeId = store_id;
+	public void setStoreId(int storeId) {
+		this.storeId = storeId;
 	}
-	public int getProduct_id() {
+	public int getProductId() {
 		return productId;
 	}
-	public void setProduct_id(int product_id) {
-		this.productId = product_id;
+	public void setProductId(int productId) {
+		this.productId = productId;
 	}
 	public int getQty() {
 		return qty;
@@ -42,17 +42,17 @@ public class Sale {
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
-	public int getStaff_id() {
+	public int getStaffId() {
 		return staffId;
 	}
-	public void setStaff_id(int staff_id) {
-		this.staffId = staff_id;
+	public void setStaffId(int staffId) {
+		this.staffId = staffId;
 	}
-	public LocalDateTime getCreated_at() {
+	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
-	public void setCreated_at(LocalDateTime created_at) {
-		this.createdAt = created_at;
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
 	}
 	
 	

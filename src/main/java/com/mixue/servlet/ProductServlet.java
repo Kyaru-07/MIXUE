@@ -1,0 +1,97 @@
+package com.mixue.servlet;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
+
+import com.mixue.bean.Product;
+import com.mixue.bean.User;
+import com.mixue.service.ProductService;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet(urlPatterns = {"/secure/product/list", "/secure/product/edit"})
+public class ProductServlet extends HttpServlet{
+	private static final long serialVersionUID = 1L;
+	private final ProductService service = new ProductService();
+	
+	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
+		User user = currentUser(req);
+		if(user == null) {
+			resp.sendRedirect(req.getContextPath() + "/login.jsp");
+			return;
+		}
+		String path = req.getServletPath();
+		try {
+			if("/secure/product/edit".equals(path)) {
+				String id = req.getParameter("id");
+				if(id != null && !id.isBlank()) {
+					req.setAttribute("product", service.findById(Integer.parseInt(id)));
+				}
+				req.getRequestDispatcher("/secure/productEdit.jsp").forward(req, resp);
+				return;
+			}
+			List<Product> list = service.listAll();
+			req.setAttribute("list", list);
+			req.getRequestDispatcher("/secure/productList.jsp").forward(req, resp);
+		}catch (SQLException e) {
+			throw new ServletException(e);
+		}
+	}
+	
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
+		User user = currentUser(req);
+		if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            return;
+        }
+        Product p = new Product();
+        String id = req.getParameter("id");
+        if (id != null && !id.isBlank()) {
+            p.setId(Integer.parseInt(id));
+        }
+        p.setName(trim(req.getParameter("name")));
+        p.setPrice(parseDecimal(req.getParameter("price")));
+        p.setStatus("1".equals(req.getParameter("status")) ? 1 : 0);
+        try {
+            String err = service.save(p);
+            if (err != null) {
+                String[] parts = err.split("\\|", 2);
+                req.setAttribute("errorField", parts[0]);
+                req.setAttribute("message", parts.length > 1 ? parts[1] : err);
+                req.setAttribute("product", p);
+                req.getRequestDispatcher("/secure/productEdit.jsp").forward(req, resp);
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/secure/product/list?ok=1");
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+	}
+	
+	private User currentUser(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        return session == null ? null : (User) session.getAttribute("loginUser");
+    }
+
+    private static String trim(String s) {
+        return s == null ? null : s.trim();
+    }
+
+    private static BigDecimal parseDecimal(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(s.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

@@ -1,8 +1,8 @@
 # 业务模块契约（B 方维护，12/15 冻结）
 
 ## 1. Session 约定
-- A 的 LoginServlet 登录成功后：`session.setAttribute("user", user)`
-- B 的所有 Servlet 取当前用户：`User user = (User) req.getSession().getAttribute("user");`
+- A 的 LoginServlet 登录成功后：`session.setAttribute("loginUser", user)` (A 的 LoginFilter.LOGIN_USER)
+- B 的所有 Servlet 取当前用户：`User user = (User) req.getSession().getAttribute("loginUser");`
 - 数据范围：`Scope scope = Scope.of(Role.of(user.getRole()));`
 
 ## 2. 路由与权限码（A 的 AuthFilter 的 ROUTE_PERMS 照此配置）

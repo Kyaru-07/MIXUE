@@ -7,9 +7,9 @@ public class StockLog {
 	private int id;
 	private int storeId;
 	private int materialId;
-	private BigDecimal change_qty;
+	private BigDecimal changeQty;
 	private String type;
-	private int refId;
+	private Integer refId;
 	private int operatorId;
 	private String remark;
 	private LocalDateTime createdAt;
@@ -20,23 +20,23 @@ public class StockLog {
 	public void setId(int id) {
 		this.id = id;
 	}
-	public int getStore_id() {
+	public int getStoreId() {
 		return storeId;
 	}
-	public void setStore_id(int store_id) {
-		this.storeId = store_id;
+	public void setStoreId(int storeId) {
+		this.storeId = storeId;
 	}
-	public int getMaterial_id() {
+	public int getMaterialId() {
 		return materialId;
 	}
-	public void setMaterial_id(int material_id) {
-		this.materialId = material_id;
+	public void setMaterialId(int materialId) {
+		this.materialId = materialId;
 	}
-	public BigDecimal getChange_qty() {
-		return change_qty;
+	public BigDecimal getChangeQty() {
+		return changeQty;
 	}
-	public void setChange_qty(BigDecimal change_qty) {
-		this.change_qty = change_qty;
+	public void setChangeQty(BigDecimal changeQty) {
+		this.changeQty = changeQty;
 	}
 	public String getType() {
 		return type;
@@ -44,17 +44,17 @@ public class StockLog {
 	public void setType(String type) {
 		this.type = type;
 	}
-	public int getRef_id() {
+	public Integer getRefId() {
 		return refId;
 	}
-	public void setRef_id(int ref_id) {
-		this.refId = ref_id;
+	public void setRefId(Integer refId) {
+		this.refId = refId;
 	}
-	public int getOperator_id() {
+	public int getOperatorId() {
 		return operatorId;
 	}
-	public void setOperator_id(int operator_id) {
-		this.operatorId = operator_id;
+	public void setOperatorId(int operatorId) {
+		this.operatorId = operatorId;
 	}
 	public String getRemark() {
 		return remark;
@@ -62,11 +62,11 @@ public class StockLog {
 	public void setRemark(String remark) {
 		this.remark = remark;
 	}
-	public LocalDateTime getCreated_at() {
+	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
-	public void setCreated_at(LocalDateTime created_at) {
-		this.createdAt = created_at;
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
 	}
 	
 	

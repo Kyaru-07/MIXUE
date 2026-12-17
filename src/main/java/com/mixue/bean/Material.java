@@ -6,8 +6,8 @@ public class Material {
 	private int id;
 	private String name;
 	private String unit;
-	private BigDecimal unit_price;
-	private BigDecimal warn_qty;
+	private BigDecimal unitPrice;
+	private BigDecimal warnQty;
 	private int status;
 	
 	public int getId() {
@@ -28,17 +28,17 @@ public class Material {
 	public void setUnit(String unit) {
 		this.unit = unit;
 	}
-	public BigDecimal getUnit_price() {
-		return unit_price;
+	public BigDecimal getUnitPrice() {
+		return unitPrice;
 	}
-	public void setUnit_price(BigDecimal unit_price) {
-		this.unit_price = unit_price;
+	public void setUnitPrice(BigDecimal unitPrice) {
+		this.unitPrice = unitPrice;
 	}
-	public BigDecimal getWarn_qty() {
-		return warn_qty;
+	public BigDecimal getWarnQty() {
+		return warnQty;
 	}
-	public void setWarn_qty(BigDecimal warn_qty) {
-		this.warn_qty = warn_qty;
+	public void setWarnQty(BigDecimal warnQty) {
+		this.warnQty = warnQty;
 	}
 	public int getStatus() {
 		return status;
@@ -47,7 +47,7 @@ public class Material {
 		this.status = status;
 	}
 	
-	public boolean isEnable() {
+	public boolean isEnabled() {
 		return status == 1;
 	}
 }
