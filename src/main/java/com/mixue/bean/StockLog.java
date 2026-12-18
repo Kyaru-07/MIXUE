@@ -13,7 +13,14 @@ public class StockLog {
 	private int operatorId;
 	private String remark;
 	private LocalDateTime createdAt;
-	
+	private String materialName;
+    private String storeName;
+    
+    public String getMaterialName() { return materialName; }
+    public void setMaterialName(String materialName) { this.materialName = materialName; }
+    public String getStoreName() { return storeName; }
+    public void setStoreName(String storeName) { this.storeName = storeName; }
+    
 	public int getId() {
 		return id;
 	}

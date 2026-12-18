@@ -45,7 +45,7 @@ D2 是第一次把「数据库 → 页面」整条链打通，每个模块五层
 
 1. **DAO 怎么写**：`DBUtil.getConnection()` 拿连接（try-with-resources 自动关），`?` 占位符防注入，`rs.getXxx("列名")` 转成 Bean。列表用 `List`，详情可能为空就用 `rs.next() ? map(rs) : null`。
 2. **Service 放什么**：D2 的校验（非空、不能为负）。校验失败返回 `"字段名|提示"` 这种字符串，Servlet 拆开放到 `requestScope.errorField/message`，JSP 在对应输入框右边的 `.hint` 里显示——这就是 `login.jsp` 已经在用的那套错误展示。
-3. **Servlet 放什么**：取 session 用户（`session.getAttribute("user")`，契约第 1 节）→ 解析参数 → 调 Service → 成功 `sendRedirect`，失败 `forward` 回原 JSP 保留用户输入（PRG 模式，刷新不会重复提交）。
+3. **Servlet 放什么**：取 session 用户（`session.getAttribute("loginUser")`，契约第 1 节）→ 解析参数 → 调 Service → 成功 `sendRedirect`，失败 `forward` 回原 JSP 保留用户输入（PRG 模式，刷新不会重复提交）。
 
 还有一个约定：**提交/改状态这类写操作也需要权限码**。`/secure/product/edit` 归在 `PRODUCT_VIEW` 下；原料的编辑在 A 的 `AuthFilter` 里没有单独权限码，放在同一路由 `/secure/material/list` 的 POST 上，靠 `MATERIAL_VIEW` 拦。`CONTRACT.md` 的路由表已经这样定了，不要新增路径。
 
@@ -427,7 +427,7 @@ public class MaterialServlet extends HttpServlet {
 
 	private User currentUser(HttpServletRequest req) {
 		HttpSession session = req.getSession(false);
-		return session == null ? null : (User) session.getAttribute("user");
+		return session == null ? null : (User) session.getAttribute("loginUser");
 	}
 
 	private static String trim(String s) {
@@ -448,7 +448,7 @@ public class MaterialServlet extends HttpServlet {
 ```
 
 要点：
-- **取用户**按契约：`session.getAttribute("user")`。`AuthFilter` 会先拦 `/secure/*`，这里的 null 判断只是保险（比如 A 还没上过滤器时也能跑）。
+- **取用户**按契约：`session.getAttribute("loginUser")`。`AuthFilter` 会先拦 `/secure/*`，这里的 null 判断只是保险（比如 A 还没上过滤器时也能跑）。
 - **原料不需要 Scope**：`material` 是全局档案（没有 `store_id` 列），所以 `list()` 无参，Servlet 里也不传 `scope/storeId/region`；真正按门店区分的是 `stock`（`StockDao.listByScope`，D3 做）。
 - `parseDecimal` 把「没填/填了 abc」转成 `null`，交给 Service 报「不能为负数」；要更精确的提示可以拆成两个返回，D2 不用做。
 - 成功后 `sendRedirect`（PRG），刷新页面不会重复提交；失败时 `forward` 回 JSP，用户刚填的内容还在 `editing` 里。
@@ -547,7 +547,7 @@ public class ProductServlet extends HttpServlet {
 
 	private User currentUser(HttpServletRequest req) {
 		HttpSession session = req.getSession(false);
-		return session == null ? null : (User) session.getAttribute("user");
+		return session == null ? null : (User) session.getAttribute("loginUser");
 	}
 
 	private static String trim(String s) {
@@ -589,7 +589,7 @@ public class ProductServlet extends HttpServlet {
 <body>
 <div class="card page-wide">
 	<div class="topbar">
-		<span class="who">${sessionScope.user.realName}<span>${sessionScope.user.role}</span></span>
+		<span class="who">${sessionScope.loginUser.realName}<span>${sessionScope.loginUser.role}</span></span>
 		<span><a href="${ctx}/secure/home.jsp">返回首页</a><a href="${ctx}/logout">退出登录</a></span>
 	</div>
 
@@ -680,7 +680,7 @@ EL 学习点：
 <body>
 <div class="card page-wide">
 	<div class="topbar">
-		<span class="who">${sessionScope.user.realName}<span>${sessionScope.user.role}</span></span>
+		<span class="who">${sessionScope.loginUser.realName}<span>${sessionScope.loginUser.role}</span></span>
 		<span><a href="${ctx}/secure/home.jsp">返回首页</a><a href="${ctx}/logout">退出登录</a></span>
 	</div>
 
