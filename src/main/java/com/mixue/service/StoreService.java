@@ -1,6 +1,8 @@
 package com.mixue.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
@@ -87,6 +89,18 @@ public class StoreService {
         return n == 1 ? null : "保存失败，请重试";
     }
 
+    public static Store findById(int id) {
+    	return StoreDao.findById(id);
+    }
+    
+    public static Map<Integer,String> storeNames(){
+    	Map<Integer,String> m=new HashMap<>();
+    	for(Store s:StoreDao.search(null, null)) {
+    		m.put(s.getId(), s.getName());
+    	}
+    	return m;
+    }
+    
     private static String trim(String s) {
         return s == null ? "" : s.trim();
     }

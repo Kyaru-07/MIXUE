@@ -5,6 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.mixue.bean.User;
 
@@ -17,6 +20,19 @@ public class UserDao {
 		try(Connection con=DBUtil.getConnection();
 			PreparedStatement ps=con.prepareStatement(sql)){
 			ps.setString(1, username);
+			try(ResultSet rs=ps.executeQuery()){
+				return rs.next()?mapRow(rs):null;
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("查询用户失败",e);
+		}
+	}
+	
+	public static User findById(int id) {
+		String sql="select "+COLS+" from sys_user where id=?";
+		try(Connection con=DBUtil.getConnection();
+			PreparedStatement ps=con.prepareStatement(sql)){
+			ps.setInt(1, id);
 			try(ResultSet rs=ps.executeQuery()){
 				return rs.next()?mapRow(rs):null;
 			}
@@ -80,6 +96,123 @@ public class UserDao {
 			return ps.executeUpdate();
 		}catch(SQLException e) {
 			throw new RuntimeException("修改密码失败",e);
+		}
+	}
+	
+	public static List<User> search(String keyword,String region,Integer storeId){
+		StringBuilder sql=new StringBuilder("select u.id,u.username,u.password,u.salt,"
+				+ "u.real_name,u.phone,u.role,u.store_id,"
+				+ "u.region,u.status,u.must_change_pwd,u.created_at "
+				+ "from sys_user u left join store s on u.store_id=s.id where 1=1");
+		List<Object> args=new ArrayList<>();
+		if(region!=null) {
+			sql.append(" and (u.region=? or s.region=?)");
+			args.add(region);
+			args.add(region);
+		}
+		if(storeId!=null) {
+			sql.append(" and u.store_id=?");
+			args.add(storeId);
+		}
+		if(keyword!=null) {
+			sql.append(" and (u.username like ? or u.real_name like ? or u.phone like ?)");
+			String like = "%" + keyword + "%";
+			args.add(like);
+			args.add(like);
+			args.add(like);
+		}
+		sql.append(" order by u.id");
+		List<User> out=new ArrayList<>();
+		try(Connection con=DBUtil.getConnection();
+				PreparedStatement ps=con.prepareStatement(sql.toString())){
+			for(int i=0;i<args.size();i++) {
+				ps.setObject(i+1, args.get(i));
+			}
+			try(ResultSet rs=ps.executeQuery()){
+				while(rs.next()) {
+					out.add(mapRow(rs));
+				}
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("查询员工失败",e);
+		}
+		return out;
+	}
+	
+	public static boolean existsUsername(String username,Integer excludeId) {
+		String sql=excludeId==null?
+				"select 1 from sys_user where username=? limit 1":
+				"select 1 from sys_user where username=? and id<>? limit 1";
+		try(Connection con=DBUtil.getConnection();
+				PreparedStatement ps=con.prepareStatement(sql)){
+			ps.setString(1, username);
+			if(excludeId!=null) {
+				ps.setInt(2, excludeId);
+			}
+			try(ResultSet rs=ps.executeQuery()){
+				return rs.next();
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("检查用户名失败",e);
+		}
+	}
+	
+	public static int insert(User u) {
+		String sql="insert into sys_user(username,password,salt,real_name,phone,role,"
+				+ "store_id,region,status,must_change_pwd) values(?,?,?,?,?,?,?,?,?,?)";
+		try (Connection con = DBUtil.getConnection();
+				 PreparedStatement ps = con.prepareStatement(sql)) {
+				ps.setString(1, u.getUsername());
+				ps.setString(2, u.getPassword());
+				ps.setString(3, u.getSalt());
+				ps.setString(4, u.getRealName());
+				ps.setString(5, u.getPhone());
+				ps.setString(6, u.getRole());
+				if (u.getStoreId() == null) {
+					ps.setNull(7, Types.INTEGER);
+				} else {
+					ps.setInt(7, u.getStoreId());
+				}
+				ps.setString(8, u.getRegion());
+				ps.setInt(9, u.getStatus());
+				ps.setInt(10, u.getMustChangePwd());
+				return ps.executeUpdate();
+			} catch (SQLException e) {
+				throw new RuntimeException("新增员工失败", e);
+			}
+	}
+	
+	public static int update(User u) {
+		String sql = "update sys_user set real_name=?,phone=?,role=?,store_id=?,region=?,status=? where id=?";
+		try (Connection con = DBUtil.getConnection();
+			 PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, u.getRealName());
+			ps.setString(2, u.getPhone());
+			ps.setString(3, u.getRole());
+			if (u.getStoreId() == null) {
+				ps.setNull(4, Types.INTEGER);
+			} else {
+				ps.setInt(4, u.getStoreId());
+			}
+			ps.setString(5, u.getRegion());
+			ps.setInt(6, u.getStatus());
+			ps.setInt(7, u.getId());
+			return ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new RuntimeException("修改员工失败", e);
+		}
+	}
+	
+	public static int resetPassword(int id,String hash,String salt) {
+		String sql = "update sys_user set password=?,salt=?,must_change_pwd=1 where id=?";
+		try (Connection con = DBUtil.getConnection();
+			 PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, hash);
+			ps.setString(2, salt);
+			ps.setInt(3, id);
+			return ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new RuntimeException("重置密码失败", e);
 		}
 	}
 }
