@@ -12,6 +12,11 @@ public class Sale {
 	private int staffId;
 	private LocalDateTime createdAt;
 	
+	// ---- 以下三个字段不是 sale 表的列，只用于查询展示（listByScope 联表带出）----
+    private String productName;
+    private String storeName;
+    private String staffName;
+	
 	public int getId() {
 		return id;
 	}
@@ -55,5 +60,28 @@ public class Sale {
 		this.createdAt = createdAt;
 	}
 	
+	public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getStoreName() {
+        return storeName;
+    }
+
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
+    }
+
+    public String getStaffName() {
+        return staffName;
+    }
+
+    public void setStaffName(String staffName) {
+        this.staffName = staffName;
+    }
 	
 }

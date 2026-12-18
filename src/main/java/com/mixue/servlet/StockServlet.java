@@ -21,7 +21,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet(urlPatterns = {"/secure/stockList", "/secure/stockIn"})
+@WebServlet(urlPatterns = {"/secure/stockList", "/secure/stockIn", "/secure/stockAdjust"})
 public class StockServlet extends HttpServlet{	
 		private static final long serialVersionUID = 1L;
 		private final StockService service = new StockService();
@@ -40,6 +40,13 @@ public class StockServlet extends HttpServlet{
 					req.setAttribute("materials", materialService.list());
 					req.setAttribute("stores", storeChoices(user));
 					forward(req, resp, "/secure/stockIn.jsp");
+					return;
+				}
+				if("/secure/stockAdjust".equals(path)) {
+					req.setAttribute("materials", materialService.list());
+					req.setAttribute("stores", storeChoices(user));
+					req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
+					forward(req, resp, "/secure/stockAdjust.jsp");
 					return;
 				}
 				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
@@ -61,9 +68,11 @@ public class StockServlet extends HttpServlet{
 	            resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
 	            return;
 	        }
+	        boolean isIn = "/secure/stockIn".equals(path);
+	        
 	        int storeId = resolveStore(user, req.getParameter("storeId"));
 	        int materialId = parseInt(req.getParameter("materialId"));
-	        String rawQty = req.getParameter("qty");
+	        String rawQty = req.getParameter(isIn ? "qty" : "actualQty");
 	        BigDecimal qty = parseDecimal(rawQty);
 	        String remark = trim(req.getParameter("remark"));
 
@@ -71,8 +80,10 @@ public class StockServlet extends HttpServlet{
 	            String err;
 	            if (storeId <= 0) {
 	                err = "storeId|请选择门店";
-	            } else {
+	            } else if (isIn) {
 	                err = service.stockIn(storeId, materialId, qty, user.getId(), remark);
+	            } else {
+	                err = service.adjust(storeId, materialId, qty, user.getId(), remark);
 	            }
 	            if (err != null) {
 	                String[] parts = err.split("\\|", 2);
@@ -84,7 +95,13 @@ public class StockServlet extends HttpServlet{
 	                req.setAttribute("remark", remark);
 	                req.setAttribute("materials", materialService.list());
 	                req.setAttribute("stores", storeChoices(user));
-	                forward(req, resp, "/secure/stockIn.jsp");
+	                if(isIn) {
+	                	forward(req, resp, "/secure/stockIn.jsp");
+	                }else {
+	                	Scope scope = Scope.of(Role.of(user.getRole()));
+	                	req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
+	                	forward(req, resp, "/secure/stockAdjust.jsp");
+	                }
 	                return;
 	            }
 	            resp.sendRedirect(req.getContextPath() + "/secure/stockList?ok=1");

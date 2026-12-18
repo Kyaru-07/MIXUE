@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 
+import com.mixue.bean.Role;
 import com.mixue.bean.Product;
 import com.mixue.bean.User;
 import com.mixue.service.ProductService;
@@ -30,6 +31,10 @@ public class ProductServlet extends HttpServlet{
 		String path = req.getServletPath();
 		try {
 			if("/secure/product/edit".equals(path)) {
+				if (!canWrite(user)) {
+					resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+					return;
+				}
 				String id = req.getParameter("id");
 				if(id != null && !id.isBlank()) {
 					req.setAttribute("product", service.findById(Integer.parseInt(id)));
@@ -51,6 +56,10 @@ public class ProductServlet extends HttpServlet{
             resp.sendRedirect(req.getContextPath() + "/login.jsp");
             return;
         }
+		if (!canWrite(user)) {
+			resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
         Product p = new Product();
         String id = req.getParameter("id");
         if (id != null && !id.isBlank()) {
@@ -93,5 +102,9 @@ public class ProductServlet extends HttpServlet{
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+    
+    private static boolean canWrite(User user) {
+        return Role.BOSS.equals(Role.of(user.getRole()));
     }
 }

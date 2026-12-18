@@ -9,6 +9,19 @@
 
 ---
 
+## ⚠️ 抄写前先看：D4 最容易抄漏的 4 个点（12/18 抄写时真踩过）
+
+| # | 点 | 漏了会怎样 |
+|---|---|---|
+| 1 | `SaleServlet` 必须 `extends HttpServlet`（类声明那行；再补 `@Override`） | `saleAdd` **500 ClassCastException**、`saleList` **404**（Servlet 没注册成功） |
+| 2 | `StockServlet.doPost` 要**整体替换成二选一**：`rawQty = getParameter(isIn ? "qty" : "actualQty")`、`else if (isIn) stockIn else adjust(...)`、错误回显 else 走 `stockAdjust.jsp` 且带 `list` | `/secure/stockAdjust` 提交后走的是**入库**分支：显示「原料入库」+「入库数量必须大于0」，`service.adjust` 从未被调、`stock_log` 不增行 |
+| 3 | `canWrite` **加完方法还要在两个地方调用**：`MaterialServlet` 的 `doGet ?edit=` 加 `&& canWrite(user)`、`doPost` 开头 403；`ProductServlet` 的 `/secure/product/edit` 分支整个 403、`doPost` 开头 403 | 只加方法不调用 → 店长 POST 原料/商品直接 302 写入成功（越权） |
+| 4 | `if (!canWrite(user))` 要放在 `if (user == null)` **之后** | 未登录请求 `user.getRole()` NPE → 500 而不是跳登录页 |
+
+> 第 3 点是「只读收口」的全部意义所在，详见第 5 步；第 2 点的完整代码见第 3 步 `doPost`。
+
+---
+
 ## 0. 今天的契约变更（已写进 `CONTRACT.md` 修订记录，别忘同步 A）
 
 | 变更 | 原因 |
@@ -120,7 +133,6 @@
 		}
 	}
 }
-```
 ```
 
 ### 1.2 `StockServlet`：`@WebServlet` 加 `/secure/stockAdjust`，`doGet`/`doPost` 分支
@@ -314,7 +326,6 @@ public class StockServlet extends HttpServlet {
 	}
 }
 ```
-```
 
 （与 D3 版相比只多：三个路由、`/secure/stockAdjust` 的 doGet 分支、`rawQty` 参数在 in 时叫 `qty`、adjust 时叫 `actualQty`、错误回显时 `stockAdjust.jsp` 也要 `list`。）
 
@@ -500,7 +511,6 @@ public class Sale {
 	}
 }
 ```
-```
 
 ### 2.2 `SaleDao` 填实现（D1 的两个签名不动）
 
@@ -594,7 +604,6 @@ public class SaleDao {
 	}
 }
 ```
-```
 
 要点：
 - `listByScope` 四表联查：`sale x ⋈ store s ⋈ product p ⋈ sys_user u`，`s.name AS store_name, p.name AS product_name, u.real_name AS staff_name`。
@@ -667,7 +676,6 @@ public class SaleService {
 		return null;
 	}
 }
-```
 ```
 
 要点：
@@ -833,7 +841,6 @@ public class SaleServlet extends HttpServlet {
 	}
 }
 ```
-```
 
 要点：
 - `@WebServlet(urlPatterns = {"/secure/saleAdd", "/secure/saleList"})`。
@@ -963,7 +970,9 @@ public class SaleServlet extends HttpServlet {
 
 权限矩阵：原料档案老板/区域可写、**店长只读**；商品档案**只有老板可写**，区域经理/店长只读。`Perm` 里没有 MATERIAL_EDIT/PRODUCT_EDIT，所以在 Servlet 里判角色。
 
-`MaterialServlet` 加：
+> ⚠️ 光加 `canWrite()` 方法**不算完**——必须在 `doGet` / `doPost` 里真的调用它，否则店长照样能写（D4 抄写时踩过这个坑）。
+
+### 5.1 `MaterialServlet`（加 helper + 两个调用点）
 
 ```java
 	/** 原料档案：老板、区域经理可写，店长只读（前期分析 2.2） */
@@ -972,11 +981,30 @@ public class SaleServlet extends HttpServlet {
 		return role == Role.BOSS || role == Role.REGION;
 	}
 ```
+
+`doGet` 里 `?edit=` 一行加上 `&& canWrite(user)`（店长点不到编辑表单，但 `/secure/material/list` 列表本身仍能看）：
+
+```java
+			if(id != null && !id.isBlank() && canWrite(user)) {
+				editing = service.findById(Integer.parseInt(id));
+			}
 ```
 
-（`doGet` 里 `?edit=` 只有可写角色才去查 `editing`，店长点不到编辑表单；`doPost` 第一行 `if (!canWrite(user)) 403`。）
+`doPost` 开头，在 `user == null` 判断**之后**加：
 
-`ProductServlet` 加：
+```java
+		User user = currentUser(req);
+		if(user == null) {
+			resp.sendRedirect(req.getContextPath() + "/login.jsp");
+			return;
+		}
+		if (!canWrite(user)) {
+			resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
+```
+
+### 5.2 `ProductServlet`（加 helper + 一个分支挡 + doPost 挡）
 
 ```java
 	/** 商品档案：只有老板可写；区域经理、店长只读（前期分析 2.2） */
@@ -984,9 +1012,36 @@ public class SaleServlet extends HttpServlet {
 		return Role.BOSS.equals(Role.of(user.getRole()));
 	}
 ```
+
+`doGet` 的 `/secure/product/edit` 分支**整个挡住**（区域经理/店长手输 URL 也进不去；`/secure/product/list` 的 GET 不挡，只读能看）：
+
+```java
+			if("/secure/product/edit".equals(path)) {
+				if (!canWrite(user)) {
+					resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+					return;
+				}
+				String id = req.getParameter("id");
+				if(id != null && !id.isBlank()) {
+					req.setAttribute("product", service.findById(Integer.parseInt(id)));
+				}
+				req.getRequestDispatcher("/secure/productEdit.jsp").forward(req, resp);
+				return;
+			}
 ```
 
-（`/secure/product/edit` 的 GET 和 POST 都要挡——区域经理/店长手输 URL 也进不去；`/secure/product/list` 的 GET 不挡，只读能看。）
+`doPost` 开头，同样在 `user == null` 判断**之后**加：
+
+```java
+		if (!canWrite(user)) {
+			resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
+```
+
+### 5.3 注意顺序
+
+`canWrite(user)` 里要 `user.getRole()`，**必须放在 `user == null` 判断之后**，否则未登录请求会 NPE（500）而不是跳登录页。写反了虽然 `LoginFilter` 会先拦住 `/secure/*`，但顺序反着是不对的。
 
 ---
 

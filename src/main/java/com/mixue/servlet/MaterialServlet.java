@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 
+import com.mixue.bean.Role;
 import com.mixue.bean.Material;
 import com.mixue.bean.User;
 import com.mixue.service.MaterialService;
@@ -32,7 +33,7 @@ public class MaterialServlet extends HttpServlet{
 			req.setAttribute("list", list);
 			Material editing = null;
 			String id = req.getParameter("edit");
-			if(id != null && !id.isBlank()) {
+			if(id != null && !id.isBlank() && canWrite(user)) {
 				editing = service.findById(Integer.parseInt(id));
 			}
 			req.setAttribute("editing", editing);
@@ -46,6 +47,10 @@ public class MaterialServlet extends HttpServlet{
 		User user = currentUser(req);
 		if(user == null) {
 			resp.sendRedirect(req.getContextPath() + "/login.jsp");
+			return;
+		}
+		if (!canWrite(user)) {
+			resp.sendError(HttpServletResponse.SC_FORBIDDEN);
 			return;
 		}
 		Material m = new Material();
@@ -93,5 +98,10 @@ public class MaterialServlet extends HttpServlet{
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+    
+    private static boolean canWrite(User user) {
+        Role role = Role.of(user.getRole());
+        return role == Role.BOSS || role == Role.REGION;
     }
 }
