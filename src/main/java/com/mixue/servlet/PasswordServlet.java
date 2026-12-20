@@ -37,13 +37,15 @@ public class PasswordServlet extends HttpServlet {
             return;
         }
 
+        boolean mustChange=user.getMustChangePwd()==1;
+        
         String oldPassword = request.getParameter("oldPassword");
         String newPassword = request.getParameter("newPassword");
         String confirmPassword = request.getParameter("confirmPassword");
 
         String error = null;
         String field = null;
-        if (oldPassword == null || oldPassword.isEmpty()) {
+        if (!mustChange&&(oldPassword == null || oldPassword.isEmpty())) {
             error = "请输入原密码";
             field = "oldPassword";
         } else if (newPassword == null || newPassword.isEmpty()) {
@@ -57,7 +59,7 @@ public class PasswordServlet extends HttpServlet {
             field = "newPassword";
         }
         if (error == null) {
-            error = UserService.changePassword(user, oldPassword, newPassword);
+            error = UserService.changePassword(user, oldPassword, newPassword,mustChange);
             field = (error == null) ? null : (error.contains("原密码") ? "oldPassword" : "newPassword");
         }
 

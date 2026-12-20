@@ -9,6 +9,9 @@ import com.mixue.bean.Role;
 import com.mixue.bean.Material;
 import com.mixue.bean.User;
 import com.mixue.service.MaterialService;
+import com.mixue.bean.Scope;
+import com.mixue.service.StockService;
+import com.mixue.service.StoreService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -67,14 +70,20 @@ public class MaterialServlet extends HttpServlet{
 			String err = service.save(m);
 			if(err != null) {
 				String[] parts = err.split("\\|", 2);
-				req.setAttribute("errorField", parts[0]);
+				Scope scope = Scope.of(Role.of(user.getRole()));
+				StockService stockService = new StockService();
+				req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
 				req.setAttribute("message", parts.length > 1 ? parts[1] : err);
                 req.setAttribute("editing", m);
-                req.setAttribute("list", service.list());
-                req.getRequestDispatcher("/secure/materialList.jsp").forward(req, resp);
+                req.setAttribute("openForm", "material");
+                req.setAttribute("materials", service.list());
+                req.setAttribute("list", stockService.list(scope, user.getStoreId(), user.getRegion()));
+                req.setAttribute("logs", stockService.logs(scope, user.getStoreId(), user.getRegion(), 20));
+                req.setAttribute("stores", StoreService.choices(user));
+                req.getRequestDispatcher("/secure/stockList.jsp").forward(req, resp);
                 return;
 			}
-			resp.sendRedirect(req.getContextPath() + "/secure/material/list?ok=1");
+			resp.sendRedirect(req.getContextPath() + "/secure/stockList?ok=1");
 		}catch (SQLException e) {
             throw new ServletException(e);
         }

@@ -109,10 +109,33 @@ public class EmployeeServlet extends HttpServlet {
             form = UserService.get(operator, uid);
         }
         req.setAttribute("error", error);
+        req.setAttribute("errorField", fieldOf(error));
         req.setAttribute("employee", form);
         req.setAttribute("roles", UserService.assignableRoles(operator));
         req.setAttribute("stores", storesFor(operator));
         req.getRequestDispatcher("/secure/employeeEdit.jsp").forward(req, resp);
+    }
+    
+    private static String fieldOf(String error) {
+    	if(error==null)
+    		return null;
+    	if (error.contains("权限")) 
+    		return null;
+    	if(error.contains("用户名"))
+    		return "username";
+    	if (error.contains("姓名")) 
+    		return "realName";
+        if (error.contains("电话")) 
+        	return "phone";
+        if (error.contains("区域")) 
+        	return "region";
+        if (error.contains("门店")) 
+        	return "storeId";
+        if (error.contains("停用自己"))
+        	return "status";
+        if (error.contains("角色"))
+        	return "role";
+        return null;
     }
 
     private static List<Store> storesFor(User operator) {

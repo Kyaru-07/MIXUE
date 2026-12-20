@@ -1,5 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List,java.util.Map,com.mixue.bean.User,com.mixue.bean.Role" %>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>员工管理 - 蜜雪冰城门店运营管理系统</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+</head>
+<body>
 <%@ include file="/common/header.jspf" %>
 <%@ include file="/common/nav.jspf" %>
 <div class="page page-wide">
@@ -48,3 +56,5 @@
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>
+</body>
+</html>

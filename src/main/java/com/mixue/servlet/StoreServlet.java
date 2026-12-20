@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.mixue.bean.Store;
 import com.mixue.bean.User;
+import com.mixue.dao.UserDao;
 import com.mixue.filter.LoginFilter;
 import com.mixue.service.StoreService;
 
@@ -45,6 +46,7 @@ public class StoreServlet extends HttpServlet {
             }
             req.setAttribute("store", s);
         }
+        req.setAttribute("regionNames", UserDao.regionNames());
         req.getRequestDispatcher("/secure/storeEdit.jsp").forward(req, resp);
     }
 
@@ -70,8 +72,12 @@ public class StoreServlet extends HttpServlet {
 
         String error = StoreService.save(user, form);
         if (error != null) {
+            String[] parts = error.split("\\|", 2);
+            req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
+            req.setAttribute("message", parts.length > 1 ? parts[1] : error);
             req.setAttribute("error", error);
             req.setAttribute("store", form);
+            req.setAttribute("regionNames", UserDao.regionNames());
             req.getRequestDispatcher("/secure/storeEdit.jsp").forward(req, resp);
             return;
         }

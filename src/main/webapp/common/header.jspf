@@ -1,12 +1,22 @@
-<%@ page import="com.mixue.bean.Role,com.mixue.bean.User" %>
+<%@ page pageEncoding="UTF-8" import="com.mixue.bean.Role,com.mixue.bean.User,com.mixue.bean.Store,com.mixue.service.StoreService" %>
 <%
     User headerUser = (User) session.getAttribute("loginUser");
     Role headerRole = headerUser == null ? null : Role.of(headerUser.getRole());
+    String headerScope = "";
+    if (headerUser != null && headerRole != null) {
+        if (headerRole == Role.REGION) {
+            headerScope = headerUser.getRegion() == null ? "" : headerUser.getRegion();
+        } else if (headerRole == Role.STORE || headerRole == Role.STAFF) {
+            Store headerStore = headerUser.getStoreId() == null ? null
+                    : StoreService.findById(headerUser.getStoreId());
+            headerScope = headerStore == null ? "" : headerStore.getName();
+        }
+    }
 %>
 <div class="topbar">
     <div class="who">
         <%= headerUser == null ? "" : headerUser.getRealName() %>
-        <span><%= headerRole == null ? "" : headerRole.getLabel() %></span>
+        <span><%= headerRole == null ? "" : headerRole.getLabel() %><%= headerScope.isEmpty() ? "" : " · " + headerScope %></span>
     </div>
     <a href="${pageContext.request.contextPath}/logout">退出登录</a>
 </div>

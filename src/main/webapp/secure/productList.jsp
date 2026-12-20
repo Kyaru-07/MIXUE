@@ -9,12 +9,9 @@
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
+<%@ include file="/common/header.jspf" %>
+<%@ include file="/common/nav.jspf" %>
 <div class="card page-wide">
-    <div class="topbar">
-        <span class="who">${sessionScope.loginUser.realName}<span>${sessionScope.loginUser.role}</span></span>
-        <span><a href="${ctx}/secure/home.jsp">返回首页</a><a href="${ctx}/logout">退出登录</a></span>
-    </div>
-
     <h1>商品档案</h1>
     <p class="sub">商品只维护名称与售价，配方不在此维护</p>
 

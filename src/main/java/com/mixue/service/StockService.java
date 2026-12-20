@@ -18,8 +18,14 @@ public class StockService {
 	public List<StockView> list(Scope scope, Integer storeId, String region) throws SQLException {
 		return dao.listByScope(scope, storeId, region);
 	}
+	public List<StockView> list(Scope scope, Integer storeId, String region, Integer filterStore) throws SQLException {
+		return dao.listByScope(scope, storeId, region, filterStore);
+	}
 	public List<StockLog> logs(Scope scope, Integer storeId, String region, int limit) throws SQLException{
 		return dao.listLogs(scope, storeId, region, limit);
+	}
+	public List<StockLog> logs(Scope scope, Integer storeId, String region, int limit, Integer filterStore) throws SQLException{
+		return dao.listLogs(scope, storeId, region, limit, filterStore);
 	}
 	
 	public String stockIn(int storeId, int materialId, BigDecimal qty, int operatorId, String  remark) throws SQLException{

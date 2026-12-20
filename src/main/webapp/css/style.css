@@ -10,8 +10,9 @@ body {
     color: #23272f;
     background: linear-gradient(135deg, #eef2ff 0%, #f8f9fc 45%, #e9f5ff 100%);
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;            /* 页面纵向排列：顶栏 → 导航 → 内容 → 页脚 */
+    justify-content: flex-start;
+    align-items: center;
     min-height: 100vh;
 }
 
@@ -102,6 +103,8 @@ h1 { margin: 0 0 6px; font-size: 22px; }
 
 /* ============ 登录后的顶部条：左上角当前用户 ============ */
 .topbar {
+    width: 100%;
+    max-width: 980px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -124,6 +127,8 @@ th { background: #fafbfd; color: #6b7280; font-weight: 600; width: 110px; }
 /* ============ 底部链接 ============ */
 .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; font-size: 13.5px; }
 .links a { color: #3b6cf6; text-decoration: none; }
+/* 页面级导航（紧跟顶栏的那一条）：和内容同宽，下面留出间距 */
+body > .links { width: 100%; max-width: 980px; margin-bottom: 18px; }
 
 /* ============ 窄屏 ============ */
 @media (max-width: 520px) {
@@ -136,6 +141,7 @@ th { background: #fafbfd; color: #6b7280; font-weight: 600; width: 110px; }
 }
 /* ============ 用户管理 ============ */
 .page-wide { max-width: 980px; }
+.page-wide .card { max-width: 980px; }   /* page-wide 页面里的卡片跟顶栏/导航同宽 */
 .table-users th { width: auto; }
 .table-users td { vertical-align: middle; }
 .table-users .ops { white-space: nowrap; }
@@ -154,3 +160,9 @@ th { background: #fafbfd; color: #6b7280; font-weight: 600; width: 110px; }
 .kpi-item { flex: 1 1 150px; border: 1px solid #e3e8f0; border-radius: 10px; padding: 14px 16px; background: #f8faff; }
 .kpi-num { font-size: 22px; font-weight: 700; color: #3b6cf6; }
 .kpi-lab { font-size: 13px; color: #6b7280; margin-top: 4px; }
+
+/* 折叠表单（原料与库存页） */
+details.panel { margin-top: 8px; border: 1px solid #e6eaf2; border-radius: 10px; padding: 10px 14px; background: #fbfcff; }
+details.panel summary { cursor: pointer; color: #3b6cf6; font-weight: 600; }
+details.panel form { margin-top: 12px; }
+.search select { width: 190px; padding: 8px 10px; border: 1px solid #d5dae4; border-radius: 8px; font-size: 14px; background: #fff; }

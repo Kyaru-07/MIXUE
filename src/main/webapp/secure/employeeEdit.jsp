@@ -1,5 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List,com.mixue.bean.User,com.mixue.bean.Role,com.mixue.bean.Store" %>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>员工管理 - 蜜雪冰城门店运营管理系统</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+</head>
+<body>
 <%@ include file="/common/header.jspf" %>
 <%@ include file="/common/nav.jspf" %>
 <%
@@ -11,17 +19,23 @@
 <div class="page page-wide">
     <div class="card">
         <h1><%= isNew ? "新增员工" : "编辑员工" %></h1>
-        <div class="msg error"><%= request.getAttribute("error") == null ? "" : request.getAttribute("error") %></div>
+       <div class="msg error"><%= request.getAttribute("errorField") == null && 
+       request.getAttribute("error") != null ? request.getAttribute("error") : "" %></div>
         <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
             <input type="hidden" name="id" value="<%= isNew ? 0 : e.getId() %>">
             <div class="row"><label>用户名</label>
-                <input type="text" name="username" maxlength="30" value="<%= e == null || e.getUsername() == null ? "" : e.getUsername() %>" <%= isNew ? "" : "readonly" %> required>
+                <input type="text" name="username" maxlength="30" value="<%= e == null || 
+                e.getUsername() == null ? "" : e.getUsername() %>" <%= isNew ? "" : "readonly" %> required>
+                <span class="hint<%= "username".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="usernameHint">
+                <%= "username".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="row"><label>姓名</label>
                 <input type="text" name="realName" maxlength="30" value="<%= e == null || e.getRealName() == null ? "" : e.getRealName() %>" required>
+                <span class="hint<%= "realName".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="realNameHint"><%= "realName".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="row"><label>电话</label>
                 <input type="text" name="phone" maxlength="20" value="<%= e == null || e.getPhone() == null ? "" : e.getPhone() %>">
+                <span class="hint<%= "phone".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="phoneHint"><%= "phone".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="row"><label>角色</label>
                 <select name="role">
@@ -29,23 +43,27 @@
                     <option value="<%= r.name() %>" <%= e != null && r.name().equals(e.getRole()) ? "selected" : "" %>><%= r.getLabel() %></option>
 <% } %>
                 </select>
+                <span class="hint<%= "role".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="roleHint"><%= "role".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
-            <div class="row"><label>所属门店</label>
+            <div class="row" id="rowStore"><label>所属门店</label>
                 <select name="storeId">
-                    <option value="">（区域经理不选门店）</option>
+                    <option value="">请选择所属门店</option>
 <% for (Store s : stores == null ? List.<Store>of() : stores) { %>
                     <option value="<%= s.getId() %>" <%= e != null && e.getStoreId() != null && s.getId() == e.getStoreId() ? "selected" : "" %>><%= s.getName() %>（<%= s.getRegion() %>）</option>
 <% } %>
                 </select>
+                <span class="hint<%= "storeId".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="storeIdHint"><%= "storeId".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
-            <div class="row"><label>区域</label>
+            <div class="row" id="rowRegion"><label>区域</label>
                 <input type="text" name="region" maxlength="30" value="<%= e == null || e.getRegion() == null ? "" : e.getRegion() %>" placeholder="仅区域经理需要填写">
+                <span class="hint<%= "region".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="regionHint"><%= "region".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="row"><label>状态</label>
                 <select name="status">
                     <option value="1" <%= e == null || e.getStatus() == 1 ? "selected" : "" %>>在职</option>
                     <option value="0" <%= e != null && e.getStatus() == 0 ? "selected" : "" %>>已停用</option>
                 </select>
+                <span class="hint<%= "status".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="statusHint"><%= "status".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="actions">
                 <button class="btn" type="submit">保存</button>
@@ -63,4 +81,7 @@
 <% } %>
     </div>
 </div>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/employeeEdit.js"></script>
 <%@ include file="/common/footer.jspf" %>
+</body>
+</html>

@@ -72,7 +72,7 @@ public class ProductServlet extends HttpServlet{
             String err = service.save(p);
             if (err != null) {
                 String[] parts = err.split("\\|", 2);
-                req.setAttribute("errorField", parts[0]);
+                req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
                 req.setAttribute("message", parts.length > 1 ? parts[1] : err);
                 req.setAttribute("product", p);
                 req.getRequestDispatcher("/secure/productEdit.jsp").forward(req, resp);

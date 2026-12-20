@@ -15,6 +15,11 @@ import com.mixue.bean.StockView;
 
 public class StockDao {
 	public List<StockView> listByScope(Scope scope, Integer storeId, String region) throws SQLException {
+		return listByScope(scope, storeId, region, null);
+	}
+
+	/** filterStore：老板/区域经理下拉筛选的门店，null 表示全部门店（需 > 0 才生效） */
+	public List<StockView> listByScope(Scope scope, Integer storeId, String region, Integer filterStore) throws SQLException {
 		String sql = "SELECT k.id, k.store_id, k.material_id, k.qty,"
                 + " s.name AS store_name, m.name AS material_name,"
                 + " m.unit, m.warn_qty, m.unit_price"
@@ -22,11 +27,15 @@ public class StockDao {
                 + " JOIN store s ON s.id = k.store_id"
                 + " JOIN material m ON m.id = k.material_id"
                 + " WHERE 1 = 1" + scopeSql(scope)
+                + (filterStore != null && filterStore > 0 ? " AND k.store_id = ?" : "")
                 + " ORDER BY k.store_id, k.material_id";
         List<StockView> rows = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
-            bindScope(ps, 1, scope, storeId, region);
+            int i = bindScope(ps, 1, scope, storeId, region);
+            if (filterStore != null && filterStore > 0) {
+                ps.setInt(i, filterStore);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     rows.add(mapView(rs));
@@ -102,6 +111,10 @@ public class StockDao {
 	}
 
 	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit) throws SQLException {
+		return listLogs(scope, storeId, region, limit, null);
+	}
+
+	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit, Integer filterStore) throws SQLException {
 		String sql = "SELECT l.id, l.store_id, l.material_id, l.change_qty, l.type, l.ref_id,"
                 + " l.operator_id, l.remark, l.created_at,"
                 + " s.name AS store_name, m.name AS material_name"
@@ -109,12 +122,16 @@ public class StockDao {
                 + " JOIN store s ON s.id = l.store_id"
                 + " JOIN material m ON m.id = l.material_id"
                 + " WHERE 1 = 1" + scopeSql(scope)
+                + (filterStore != null && filterStore > 0 ? " AND l.store_id = ?" : "")
                 + " ORDER BY l.created_at DESC, l.id DESC"
                 + " LIMIT ?";
         List<StockLog> rows = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = bindScope(ps, 1, scope, storeId, region);
+            if (filterStore != null && filterStore > 0) {
+                ps.setInt(i++, filterStore);
+            }
             ps.setInt(i, limit);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

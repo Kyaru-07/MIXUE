@@ -57,7 +57,6 @@ public class MaterialDao {
 		}
 	}
 	private Material map(ResultSet rs) throws SQLException{
-		// TODO 自动生成的方法存根
 		Material m = new Material();
 		m.setId(rs.getInt("id"));
 		m.setName(rs.getString("name"));

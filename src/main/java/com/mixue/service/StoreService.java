@@ -3,12 +3,14 @@ package com.mixue.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
 import com.mixue.bean.Store;
 import com.mixue.bean.User;
 import com.mixue.dao.StoreDao;
+import com.mixue.dao.UserDao;
 
 public class StoreService {
 
@@ -51,23 +53,33 @@ public class StoreService {
         form.setRegion(trim(form.getRegion()));
         form.setAddress(trim(form.getAddress()));
         form.setPhone(trim(form.getPhone()));
-        if (form.getCode().isEmpty() || form.getName().isEmpty() || form.getRegion().isEmpty()) {
-            return "门店编码、门店名称、所属区域不能为空";
+        if (form.getCode().isEmpty()) {
+            return "code|门店编码不能为空";
+        }
+        if (form.getName().isEmpty()) {
+            return "name|门店名称不能为空";
+        }
+        if (form.getRegion().isEmpty()) {
+            return "region|所属区域不能为空";
         }
         if (form.getCode().length() > 20) {
-            return "门店编码不能超过 20 个字符";
+            return "code|门店编码不能超过 20 个字符";
         }
         if (form.getName().length() > 50) {
-            return "门店名称不能超过 50 个字符";
+            return "name|门店名称不能超过 50 个字符";
         }
         if (form.getAddress().length() > 120) {
-            return "地址不能超过 120 个字符";
+            return "address|地址不能超过 120 个字符";
         }
         if (!form.getPhone().isEmpty() && !form.getPhone().matches("[0-9-]{5,20}")) {
-            return "电话格式不正确";
+            return "phone|电话格式不正确";
         }
         if (form.getStatus() != 0) {
             form.setStatus(1);
+        }
+        
+        if(role==Role.BOSS&&!UserDao.hasActiveRegionManager(form.getRegion())) {
+        	return "region|该区域还没有区域经理，请先在员工管理中添加该区域的区域经理";
         }
 
         if (role == Role.REGION) {
@@ -83,10 +95,28 @@ public class StoreService {
             }
         }
         if (StoreDao.existsCode(form.getCode(), form.getId() > 0 ? form.getId() : null)) {
-            return "门店编码已存在";
+            return "code|门店编码已存在";
         }
         int n = form.getId() > 0 ? StoreDao.update(form) : StoreDao.insert(form);
         return n == 1 ? null : "保存失败，请重试";
+    }
+    
+    public static List<Store> choices(User user){
+    	if(user==null) {
+    		return List.of();
+    	}
+    	Role role=Role.of(user.getRole());
+    	if(role==Role.BOSS||role==Role.REGION) {
+    		return list(user,null);
+    	}
+    	List<Store>one=new ArrayList<>();
+    	if(user.getStoreId()!=null) {
+    		Store s=findById(user.getStoreId());
+    		if(s!=null) {
+    			one.add(s);
+    		}
+    	}
+    	return one;
     }
 
     public static Store findById(int id) {

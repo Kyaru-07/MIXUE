@@ -44,6 +44,20 @@ public class StoreDao {
 		return out;
 	}
 	
+	/** 统计某区域下的门店数，用于判断区域经理的区域能否改名/取消 */
+	public static int countByRegion(String region) {
+		String sql="select count(*) from store where region=?";
+		try(Connection c=DBUtil.getConnection();
+				PreparedStatement ps=c.prepareStatement(sql)){
+			ps.setString(1,region);
+			try(ResultSet rs=ps.executeQuery()){
+				return rs.next()?rs.getInt(1):0;
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("统计区域门店失败",e);
+		}
+	}
+	
 	public static Store findById(int id) {
 		String sql="select "+COLS+" from store where id=?";
 		try(Connection c=DBUtil.getConnection();

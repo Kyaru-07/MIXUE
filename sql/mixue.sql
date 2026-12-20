@@ -26,7 +26,7 @@ CREATE TABLE store (
 
 CREATE TABLE sys_user (
   id              INT PRIMARY KEY AUTO_INCREMENT,
-  username        VARCHAR(30) NOT NULL UNIQUE,
+  username        VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL UNIQUE,
   password        CHAR(64)    NOT NULL,
   salt            CHAR(16)    NOT NULL,
   real_name       VARCHAR(30) NOT NULL,

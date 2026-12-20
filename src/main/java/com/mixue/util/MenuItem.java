@@ -32,11 +32,8 @@ public class MenuItem {
 	  private static final List<MenuItem> ALL = List.of(
 	            new MenuItem("门店维护", "/secure/storeList", Perm.STORE_EDIT),
 	            new MenuItem("员工管理", "/secure/employeeList", Perm.EMP_EDIT),
-	            new MenuItem("原料管理", "/secure/material/list", Perm.MATERIAL_VIEW),
+	            new MenuItem("原料与库存", "/secure/stockList", Perm.STOCK_VIEW),
 	            new MenuItem("商品管理", "/secure/product/list", Perm.PRODUCT_VIEW),
-	            new MenuItem("库存查看", "/secure/stockList", Perm.STOCK_VIEW),
-	            new MenuItem("原料入库", "/secure/stockIn", Perm.STOCK_IN),
-	            new MenuItem("库存调整", "/secure/stockAdjust", Perm.STOCK_ADJUST),
 	            new MenuItem("出品录入", "/secure/saleAdd", Perm.SALE_CREATE),
 	            new MenuItem("日报查看", "/secure/reportDaily", Perm.REPORT_VIEW),
 	            new MenuItem("修改密码", "/secure/password", Perm.PWD_CHANGE));

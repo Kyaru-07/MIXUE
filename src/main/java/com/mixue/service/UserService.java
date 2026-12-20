@@ -13,6 +13,7 @@ import com.mixue.bean.User;
 import com.mixue.dao.StoreDao;
 import com.mixue.dao.UserDao;
 import com.mixue.util.HashUtil;
+import com.mixue.util.Validate;
 
 public class UserService {
 	private static final String BOSS_USERNAME="boss";
@@ -52,7 +53,11 @@ public class UserService {
 	}
 	
 	public static String changePassword(User user,String oldPassword,String newPassword) {
-		if(!HashUtil.sha256(user.getSalt()+oldPassword).equals(user.getPassword())) {
+		return changePassword(user,oldPassword,newPassword,false);
+	}
+	
+	public static String changePassword(User user,String oldPassword,String newPassword,boolean skipOld) {
+		if(!skipOld&&!HashUtil.sha256(user.getSalt()+oldPassword).equals(user.getPassword())) {
 			return "原密码不正确";
 		}
 		String salt=newSalt();
@@ -168,14 +173,23 @@ public class UserService {
 			}
 			form.setRegion(null);
 		}
+	
+		if (old != null && old.getRegion() != null
+				&& (target != Role.REGION || !old.getRegion().equals(form.getRegion())
+						|| (form.getStatus() == 0 && old.getStatus() != 0))
+				&& (StoreDao.countByRegion(old.getRegion()) > 0
+						|| UserDao.countByRegion(old.getRegion(), old.getId()) > 0)) {
+			return "该区域下还有门店或在职员工，不能修改或取消区域经理的区域";
+		}
 		if (form.getId() == operator.getId()
 				&& (!target.name().equals(old.getRole()) || form.getStatus() == 0)) {
 			return "不能修改自己的角色或停用自己";
 		}
 
 		if (form.getId() == 0) {
-			if (!form.getUsername().matches("[A-Za-z0-9_]{3,30}")) {
-				return "用户名只能包含字母、数字、下划线，长度 3~30";
+			String usernameError = Validate.checkUsername(form.getUsername());
+			if (usernameError != null) {
+				return usernameError;
 			}
 			if (UserDao.existsUsername(form.getUsername(), null)) {
 				return "用户名已存在";

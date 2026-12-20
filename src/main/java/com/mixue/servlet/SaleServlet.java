@@ -70,7 +70,7 @@ public class SaleServlet extends HttpServlet{
             String err = saleService.create(storeId, productId, qty, user.getId());
             if (err != null) {
                 String[] parts = err.split("\\|", 2);
-                req.setAttribute("errorField", parts[0]);
+                req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
                 req.setAttribute("message", parts.length > 1 ? parts[1] : err);
                 req.setAttribute("pickedStoreId", storeId);
                 req.setAttribute("pickedProductId", productId);

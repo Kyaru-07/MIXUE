@@ -49,8 +49,22 @@ public class StockServlet extends HttpServlet{
 					forward(req, resp, "/secure/stockAdjust.jsp");
 					return;
 				}
-				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
-	            req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20));
+				req.setAttribute("materials", materialService.list());
+				req.setAttribute("stores",storeChoices(user));
+				Integer filterStore = null;
+				if (scope == Scope.ALL || scope == Scope.REGION) {
+					int picked = parseInt(req.getParameter("store"));
+					if (picked > 0) {
+						filterStore = picked;
+					}
+				}
+				req.setAttribute("filterStore", filterStore);
+				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion(), filterStore));
+	            req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20, filterStore));
+	            String mid=req.getParameter("mid");
+	            if(mid!=null&&!mid.isBlank()) {
+	            	req.setAttribute("editing", materialService.findById(Integer.parseInt(mid)));
+	            }
 	            forward(req, resp, "/secure/stockList.jsp");
 			}catch (SQLException e) {
 	            throw new ServletException(e);
@@ -87,7 +101,8 @@ public class StockServlet extends HttpServlet{
 	            }
 	            if (err != null) {
 	                String[] parts = err.split("\\|", 2);
-	                req.setAttribute("errorField", parts[0]);
+	                Scope scope = Scope.of(Role.of(user.getRole()));
+	                req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
 	                req.setAttribute("message", parts.length > 1 ? parts[1] : err);
 	                req.setAttribute("pickedStoreId", storeId);
 	                req.setAttribute("pickedMaterialId", materialId);
@@ -95,13 +110,10 @@ public class StockServlet extends HttpServlet{
 	                req.setAttribute("remark", remark);
 	                req.setAttribute("materials", materialService.list());
 	                req.setAttribute("stores", storeChoices(user));
-	                if(isIn) {
-	                	forward(req, resp, "/secure/stockIn.jsp");
-	                }else {
-	                	Scope scope = Scope.of(Role.of(user.getRole()));
-	                	req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
-	                	forward(req, resp, "/secure/stockAdjust.jsp");
-	                }
+	                req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
+	                req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20));
+	                req.setAttribute("openForm", isIn ? "in" : "adjust");
+	                forward(req, resp, "/secure/stockList.jsp");
 	                return;
 	            }
 	            resp.sendRedirect(req.getContextPath() + "/secure/stockList?ok=1");
@@ -125,18 +137,7 @@ public class StockServlet extends HttpServlet{
     }
 
     private List<Store> storeChoices(User user) {
-        Role role = Role.of(user.getRole());
-        if (role == Role.BOSS || role == Role.REGION) {
-            return StoreService.list(user, null);
-        }
-        List<Store> one = new ArrayList<>();
-        if (user.getStoreId() != null) {
-            Store s = StoreService.findById(user.getStoreId());
-            if (s != null) {
-                one.add(s);
-            }
-        }
-        return one;
+        return StoreService.choices(user);
     }
 
     private void forward(HttpServletRequest req, HttpServletResponse resp, String jsp)

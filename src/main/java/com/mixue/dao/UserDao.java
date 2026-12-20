@@ -215,4 +215,51 @@ public class UserDao {
 			throw new RuntimeException("重置密码失败", e);
 		}
 	}
+	
+	public static boolean hasActiveRegionManager(String region) {
+		String sql="select 1 from sys_user where role='REGION' and status =1 and region=? limit 1";
+		try(Connection c=DBUtil.getConnection();
+				PreparedStatement ps=c.prepareStatement(sql)){
+			ps.setString(1,region);
+			try(ResultSet rs=ps.executeQuery()){
+				return rs.next();
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("查询区域经理失败",e);
+		}
+	}
+	
+	public static List<String> regionNames(){
+		List<String> out=new ArrayList<>();
+		String sql="select distinct region from sys_user where role='REGION' and region is"
+				+ " not null and region<>'' order by region";
+		try(Connection c=DBUtil.getConnection();
+			PreparedStatement ps=c.prepareStatement(sql);
+			ResultSet rs=ps.executeQuery()){
+			while(rs.next()) {
+				out.add(rs.getString(1));
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("查询区域失败",e);
+		}
+		return out;
+	}
+
+	/** 统计某区域内除 excludeId 之外的在职员工数（用于判断区域改名/取消是否还有依赖） */
+	public static int countByRegion(String region, Integer excludeId) {
+		String sql="select count(*) from sys_user where region=? and status=1"
+				+ (excludeId==null?"":" and id<>?");
+		try(Connection c=DBUtil.getConnection();
+				PreparedStatement ps=c.prepareStatement(sql)){
+			ps.setString(1,region);
+			if(excludeId!=null) {
+				ps.setInt(2,excludeId);
+			}
+			try(ResultSet rs=ps.executeQuery()){
+				return rs.next()?rs.getInt(1):0;
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("统计区域员工失败",e);
+		}
+	}
 }

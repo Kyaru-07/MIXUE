@@ -1,4 +1,4 @@
-<%@ page import="com.mixue.bean.Role,com.mixue.bean.User,com.mixue.util.MenuItem,java.util.List" %>
+<%@ page pageEncoding="UTF-8" import="com.mixue.bean.Role,com.mixue.bean.User,com.mixue.util.MenuItem,java.util.List" %>
 <%
     User navUser = (User) session.getAttribute("loginUser");
     Role navRole = navUser == null ? null : Role.of(navUser.getRole());
