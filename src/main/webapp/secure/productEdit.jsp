@@ -30,7 +30,7 @@
 
         <div class="row">
             <label>配方</label>
-            <span class="hint ${errorField=='recipes'?'error':''}">${errorField=='recipes'?message:'必填：至少一条原料与每份用量'}</span>
+            <span class="hint ${errorField=='recipes'?'error':''}" id="recipeHint">${errorField=='recipes'?message:'必填：至少一条原料与每份用量'}</span>
         </div>
         <div id="recipeRows">
             <c:forEach var="r" items="${recipes}">
@@ -85,10 +85,17 @@ function addRecipeRow() {
 function removeRecipeRow(btn) {
     btn.parentElement.remove();
 }
+function setRecipeError(msg) {
+    var h = document.getElementById('recipeHint');
+    if (h) {
+        h.textContent = msg;
+        h.classList.add('error');
+    }
+}
 document.querySelector('form').addEventListener('submit', function (e) {
     var rows = document.querySelectorAll('#recipeRows .recipe-row');
     if (rows.length === 0) {
-        alert('必须至少配置一条配方（原料 + 每份用量）');
+        setRecipeError('必须至少配置一条配方（原料 + 每份用量）');
         e.preventDefault();
         return;
     }
@@ -96,12 +103,12 @@ document.querySelector('form').addEventListener('submit', function (e) {
         var sel = rows[i].querySelector('select[name="recipeMaterialId"]');
         var qty = rows[i].querySelector('input[name="recipeQty"]');
         if (!sel || !sel.value) {
-            alert('请选择配方中的原料');
+            setRecipeError('请选择配方中的原料');
             e.preventDefault();
             return;
         }
         if (!qty || !qty.value || Number(qty.value) <= 0) {
-            alert('配方用量必须大于 0');
+            setRecipeError('配方用量必须大于 0');
             e.preventDefault();
             return;
         }

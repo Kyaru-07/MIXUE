@@ -183,12 +183,14 @@ public class UserService {
 			form.setStoreId(null);
 		}
 	
-		if (old != null && old.getRegion() != null
+		// 一个区域可以有多个区域经理；只有该区域最后一名在职区域经理不能被停用/调离
+		if (old != null && "REGION".equals(old.getRole()) && old.getStatus() == 1
+				&& old.getRegion() != null
 				&& (target != Role.REGION || !old.getRegion().equals(form.getRegion())
-						|| (form.getStatus() == 0 && old.getStatus() != 0))
-				&& (StoreDao.countByRegion(old.getRegion()) > 0
-						|| UserDao.countByRegion(old.getRegion(), old.getId()) > 0)) {
-			return "该区域下还有门店或在职员工，不能修改或取消区域经理的区域";
+						|| form.getStatus() == 0)) {
+			if (UserDao.countActiveRegionManagers(old.getRegion(), old.getId()) == 0) {
+				return "该区域只剩最后一名区域经理，请先聘用一个新的区域经理";
+			}
 		}
 		if (form.getId() == operator.getId()
 				&& (!target.name().equals(old.getRole()) || form.getStatus() == 0)) {
@@ -253,9 +255,8 @@ public class UserService {
 			return "该员工已经离职";
 		}
 		if ("REGION".equals(target.getRole()) && target.getRegion() != null
-				&& (StoreDao.countByRegion(target.getRegion()) > 0
-						|| UserDao.countByRegion(target.getRegion(), target.getId()) > 0)) {
-			return "该区域下还有门店或在职员工，不能办理离职";
+				&& UserDao.countActiveRegionManagers(target.getRegion(), target.getId()) == 0) {
+			return "该区域只剩最后一名区域经理，请先聘用一个新的区域经理";
 		}
 		return UserDao.updateStatus(id, 0, java.time.LocalDateTime.now()) == 1 ? null : "办理离职失败，请重试";
 	}

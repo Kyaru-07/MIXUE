@@ -1,0 +1,50 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.mixue.bean.User" %>
+<%
+    User me = (User) session.getAttribute("loginUser");
+%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>修改密码 - 蜜雪冰城门店运营管理系统</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+</head>
+<body>
+<%@ include file="/common/header.jspf" %>
+<%@ include file="/common/nav.jspf" %>
+<div class="page">
+    <div class="card">
+        <h1>修改密码</h1>
+        <p class="sub">密码规则：至少 8 位，含 2 个字母（1 个大写、1 个小写）和 2 个数字</p>
+        <div class="msg ok">${requestScope.ok}</div>
+        <div class="msg error">${empty requestScope.errorField?requestScope.error:''}</div>
+        <form method="post" action="${pageContext.request.contextPath}/secure/profile">
+            <input type="hidden" name="action" value="password">
+<% if (me == null || me.getMustChangePwd() != 1) { %>
+            <div class="row">
+                <label for="oldPassword">原密码</label>
+                <input id="oldPassword" name="oldPassword" type="password">
+                <span class="hint ${requestScope.errorField=='oldPassword'?'error':''}" id="oldPasswordHint">${requestScope.errorField=='oldPassword'?requestScope.error:''}</span>
+            </div>
+<% } %>
+            <div class="row">
+                <label for="newPassword">新密码</label>
+                <input id="newPassword" name="newPassword" type="password">
+                <span class="hint ${requestScope.errorField=='newPassword'?'error':''}" id="newPasswordHint">${requestScope.errorField=='newPassword'?requestScope.error:''}</span>
+            </div>
+            <div class="row">
+                <label for="confirmPassword">确认密码</label>
+                <input id="confirmPassword" name="confirmPassword" type="password">
+                <span class="hint ${requestScope.errorField=='confirmPassword'?'error':''}" id="confirmPasswordHint">${requestScope.errorField=='confirmPassword'?requestScope.error:''}</span>
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">保存</button>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/secure/profile">返回个人信息</a>
+            </div>
+        </form>
+    </div>
+</div>
+<%@ include file="/common/footer.jspf" %>
+</body>
+</html>

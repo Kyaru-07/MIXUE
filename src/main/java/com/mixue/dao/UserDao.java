@@ -275,6 +275,24 @@ public class UserDao {
 		return out;
 	}
 
+	/** 统计某区域内除 excludeId 之外的在职区域经理数 */
+	public static int countActiveRegionManagers(String region, Integer excludeId) {
+		String sql = "select count(*) from sys_user where role='REGION' and status=1 and region=?"
+				+ (excludeId == null ? "" : " and id<>?");
+		try (Connection c = DBUtil.getConnection();
+				PreparedStatement ps = c.prepareStatement(sql)) {
+			ps.setString(1, region);
+			if (excludeId != null) {
+				ps.setInt(2, excludeId);
+			}
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? rs.getInt(1) : 0;
+			}
+		} catch (SQLException e) {
+			throw new RuntimeException("统计区域经理失败", e);
+		}
+	}
+
 	/** 统计某区域内除 excludeId 之外的在职员工数（用于判断区域改名/取消是否还有依赖） */
 	public static int countByRegion(String region, Integer excludeId) {
 		String sql="select count(*) from sys_user where region=? and status=1"

@@ -79,7 +79,7 @@
             </div>
         </form>
 <% if (!isNew) { %>
-        <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit" onsubmit="return confirm('确认将该员工密码重置为初始密码 Mixue@2026？')">
+        <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
             <input type="hidden" name="id" value="<%= e.getId() %>">
             <input type="hidden" name="action" value="reset">
             <div class="actions">

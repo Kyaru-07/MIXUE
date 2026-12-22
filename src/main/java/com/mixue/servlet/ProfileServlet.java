@@ -21,6 +21,15 @@ public class ProfileServlet extends HttpServlet {
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp)
 			throws ServletException, IOException {
+		String tab = req.getParameter("tab");
+		if ("username".equals(tab)) {
+			req.getRequestDispatcher("/secure/profileUsername.jsp").forward(req, resp);
+			return;
+		}
+		if ("password".equals(tab)) {
+			req.getRequestDispatcher("/secure/profilePassword.jsp").forward(req, resp);
+			return;
+		}
 		req.getRequestDispatcher("/secure/profile.jsp").forward(req, resp);
 	}
 
@@ -44,7 +53,7 @@ public class ProfileServlet extends HttpServlet {
 				session.setAttribute(LoginFilter.LOGIN_USER, user);
 				req.setAttribute("usernameOk", "用户名修改成功，下次登录请使用新用户名");
 			}
-			req.getRequestDispatcher("/secure/profile.jsp").forward(req, resp);
+			req.getRequestDispatcher("/secure/profileUsername.jsp").forward(req, resp);
 			return;
 		}
 
@@ -80,6 +89,6 @@ public class ProfileServlet extends HttpServlet {
 			session.setAttribute(LoginFilter.LOGIN_USER, user);
 			req.setAttribute("ok", "密码修改成功，下次请使用新密码登录");
 		}
-		req.getRequestDispatcher("/secure/profile.jsp").forward(req, resp);
+		req.getRequestDispatcher("/secure/profilePassword.jsp").forward(req, resp);
 	}
 }

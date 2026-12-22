@@ -26,54 +26,14 @@
 <div class="page">
     <div class="card">
         <h1>个人信息</h1>
-        <p class="sub">用户名：<%= me == null ? "" : me.getUsername() %> ｜ 姓名：<%= me == null ? "" : me.getRealName() %> ｜ 职务：<%= meRole == null ? "" : meRole.getLabel() %><%= meScope.isEmpty() ? "" : " · " + meScope %></p>
+        <p class="sub">用户名：<%= me == null ? "" : me.getUsername() %></p>
+        <p class="sub">姓名：<%= me == null ? "" : me.getRealName() %></p>
+        <p class="sub">职务：<%= meRole == null ? "" : meRole.getLabel() %><%= meScope.isEmpty() ? "" : " · " + meScope %></p>
     </div>
 
-    <div class="card">
-        <h1>修改用户名</h1>
-        <p class="sub">用户名规则：至少 8 位，含 2 个字母（1 个大写、1 个小写）和 2 个数字，只能包含字母、数字、下划线</p>
-        <div class="msg ok">${requestScope.usernameOk}</div>
-        <form method="post" action="${pageContext.request.contextPath}/secure/profile">
-            <input type="hidden" name="action" value="username">
-            <div class="row">
-                <label for="newUsername">新用户名</label>
-                <input id="newUsername" name="newUsername" type="text" value="${requestScope.newUsername}">
-                <span class="hint ${not empty requestScope.usernameError?'error':''}" id="newUsernameHint">${requestScope.usernameError}</span>
-            </div>
-            <div class="actions">
-                <button class="btn" type="submit">修改用户名</button>
-            </div>
-        </form>
-    </div>
-
-    <div class="card">
-        <h1>修改密码</h1>
-        <p class="sub">密码规则：至少 8 位，含 2 个字母（1 个大写、1 个小写）和 2 个数字</p>
-        <div class="msg ok">${requestScope.ok}</div>
-        <div class="msg error">${empty requestScope.errorField?requestScope.error:''}</div>
-        <form method="post" action="${pageContext.request.contextPath}/secure/profile">
-            <input type="hidden" name="action" value="password">
-<% if (me == null || me.getMustChangePwd() != 1) { %>
-            <div class="row">
-                <label for="oldPassword">原密码</label>
-                <input id="oldPassword" name="oldPassword" type="password">
-                <span class="hint ${requestScope.errorField=='oldPassword'?'error':''}" id="oldPasswordHint">${requestScope.errorField=='oldPassword'?requestScope.error:''}</span>
-            </div>
-<% } %>
-            <div class="row">
-                <label for="newPassword">新密码</label>
-                <input id="newPassword" name="newPassword" type="password">
-                <span class="hint ${requestScope.errorField=='newPassword'?'error':''}" id="newPasswordHint">${requestScope.errorField=='newPassword'?requestScope.error:''}</span>
-            </div>
-            <div class="row">
-                <label for="confirmPassword">确认密码</label>
-                <input id="confirmPassword" name="confirmPassword" type="password">
-                <span class="hint ${requestScope.errorField=='confirmPassword'?'error':''}" id="confirmPasswordHint">${requestScope.errorField=='confirmPassword'?requestScope.error:''}</span>
-            </div>
-            <div class="actions">
-                <button class="btn" type="submit">修改密码</button>
-            </div>
-        </form>
+    <div class="actions">
+        <a class="btn" href="${pageContext.request.contextPath}/secure/profile?tab=username">修改用户名</a>
+        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/secure/profile?tab=password">修改密码</a>
     </div>
 
     <div class="links">

@@ -49,15 +49,13 @@
                 <td><%= u.getLeaveTime() == null ? "—" : u.getLeaveTime().toString().replace('T', ' ') %></td>
                 <td class="ops"><a href="${pageContext.request.contextPath}/secure/employeeEdit?id=<%= u.getId() %>">编辑</a>
 <% if (u.getStatus() == 1) { %>
-                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit"
-                          onsubmit="return confirm('确定给「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」办理离职吗？账号将被停用，数据保留并记录离职时间。');">
+                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
                         <input type="hidden" name="action" value="leave">
                         <input type="hidden" name="id" value="<%= u.getId() %>">
                         <button type="submit" class="link-danger">离职</button>
                     </form>
 <% } else { %>
-                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit"
-                          onsubmit="return confirm('确定给「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」办理复职吗？');">
+                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
                         <input type="hidden" name="action" value="reinstate">
                         <input type="hidden" name="id" value="<%= u.getId() %>">
                         <button type="submit" class="link-danger">复职</button>
