@@ -94,7 +94,7 @@
 
         <p class="sub">数据为实时统计，统计口径为今天。</p>
 
-        <h2>功能入口</h2>
+        <h2>常用功能</h2>
         <div class="actions">
 <% for (MenuItem m : items) { %>
             <a class="btn btn-secondary" href="${pageContext.request.contextPath}<%= m.getPath() %>"><%= m.getLabel() %></a>

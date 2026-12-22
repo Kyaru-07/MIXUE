@@ -22,7 +22,7 @@
 <div class="page page-wide">
     <div class="card">
         <h1>首页</h1>
-        <p class="sub"><%= me == null ? "" : me.getRealName() %>（<%= myRole == null ? "" : myRole.getLabel() %>），请选择要办理的业务</p>
+        <p class="sub"><%= me == null ? "" : me.getRealName() %>（<%= myRole == null ? "" : myRole.getLabel() %>），欢迎回来</p>
         <div class="actions">
 <% for (MenuItem m : items) { %>
             <a class="btn btn-secondary" href="${pageContext.request.contextPath}<%= m.getPath() %>"><%= m.getLabel() %></a>
