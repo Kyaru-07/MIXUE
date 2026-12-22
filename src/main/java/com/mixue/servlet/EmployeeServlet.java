@@ -8,6 +8,7 @@ import java.util.List;
 import com.mixue.bean.Role;
 import com.mixue.bean.Store;
 import com.mixue.bean.User;
+import com.mixue.dao.UserDao;
 import com.mixue.filter.LoginFilter;
 import com.mixue.service.StoreService;
 import com.mixue.service.UserService;
@@ -18,7 +19,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(urlPatterns= {"/secure/employeeList","/secure/employeeEdit"})
+@WebServlet(urlPatterns= {"/secure/employeeList","/secure/employeeEdit","/secure/checkUsername"})
 public class EmployeeServlet extends HttpServlet {
 	private static final long serialVersionUID=1L;
 	
@@ -26,6 +27,26 @@ public class EmployeeServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest req,HttpServletResponse resp)
 			throws ServletException,IOException{
         User operator = (User) req.getSession().getAttribute(LoginFilter.LOGIN_USER);
+        if ("/secure/checkUsername".equals(req.getServletPath())) {
+            // AJAX 失焦查重：返回纯文本，"ok" 表示可用
+            resp.setContentType("text/plain; charset=UTF-8");
+            String username = req.getParameter("username");
+            String id = req.getParameter("id");
+            Integer excludeId = null;
+            if (id != null && !id.trim().isEmpty()) {
+                try {
+                    excludeId = Integer.parseInt(id.trim());
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            if (username == null || username.trim().isEmpty()) {
+                resp.getWriter().write("ok");
+                return;
+            }
+            boolean exists = UserDao.existsUsername(username.trim(), excludeId);
+            resp.getWriter().write(exists ? "该用户名已被注册" : "ok");
+            return;
+        }
         if ("/secure/employeeList".equals(req.getServletPath())) {
             String keyword = req.getParameter("keyword");
             req.setAttribute("keyword", keyword == null ? "" : keyword.trim());
