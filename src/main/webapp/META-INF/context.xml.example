@@ -11,8 +11,8 @@
             type="javax.sql.DataSource"
             driverClassName="com.mysql.cj.jdbc.Driver"
             url="jdbc:mysql://HOST:3306/mixue?useUnicode=true&amp;characterEncoding=utf8&amp;useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=Asia/Shanghai&amp;connectTimeout=5000&amp;socketTimeout=15000"
-            username="你的数据库用户名"
-            password="你的数据库密码"
+            username="USER"
+            password="PASSWORD"
             maxTotal="20" maxIdle="10" minIdle="2" maxWaitMillis="10000"
             validationQuery="SELECT 1" testOnBorrow="true"/>
 </Context>

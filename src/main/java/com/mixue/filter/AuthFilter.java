@@ -7,6 +7,7 @@ import java.util.Map;
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
 import com.mixue.bean.User;
+import com.mixue.dao.UserDao;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -21,16 +22,26 @@ public class AuthFilter implements Filter{
 	private static final Map<String,Perm> RULES=new LinkedHashMap<>();
 	
 	 static {
-	        RULES.put("/secure/store", Perm.STORE_EDIT);
-	        RULES.put("/secure/employee", Perm.EMP_EDIT);
-	        RULES.put("/secure/material", Perm.MATERIAL_VIEW);
-	        RULES.put("/secure/product", Perm.PRODUCT_VIEW);
-	        RULES.put("/secure/stockIn", Perm.STOCK_IN);
-	        RULES.put("/secure/stockAdjust", Perm.STOCK_ADJUST);
-	        RULES.put("/secure/stock", Perm.STOCK_VIEW);
-	        RULES.put("/secure/sale", Perm.SALE_CREATE);
-	        RULES.put("/secure/report", Perm.REPORT_VIEW);
-	        RULES.put("/secure/password", Perm.PWD_CHANGE);
+	        // 门店
+	        RULES.put("/secure/storeList",  Perm.STORE_EDIT);
+	        RULES.put("/secure/storeEdit",  Perm.STORE_EDIT);
+	        // 员工
+	        RULES.put("/secure/employeeList", Perm.EMP_EDIT);
+	        RULES.put("/secure/employeeEdit", Perm.EMP_EDIT);
+	        // 原料/库存
+	        RULES.put("/secure/material/list", Perm.MATERIAL_VIEW);
+	        RULES.put("/secure/stockList",    Perm.STOCK_VIEW);
+	        RULES.put("/secure/stockIn",      Perm.STOCK_IN);
+	        RULES.put("/secure/stockAdjust",  Perm.STOCK_ADJUST);
+	        // 商品
+	        RULES.put("/secure/product/list", Perm.PRODUCT_VIEW);
+	        RULES.put("/secure/product/edit", Perm.PRODUCT_VIEW);
+	        // 销售
+	        RULES.put("/secure/saleAdd",  Perm.SALE_CREATE);
+	        RULES.put("/secure/saleList", Perm.REPORT_VIEW);
+	        // 报表与密码
+	        RULES.put("/secure/reportDaily", Perm.REPORT_VIEW);
+	        RULES.put("/secure/password",    Perm.PWD_CHANGE);
 	    }
 	 
 	 @Override
@@ -43,6 +54,22 @@ public class AuthFilter implements Filter{
 		 User user=(session==null)?null:(User)session.getAttribute(LoginFilter.LOGIN_USER);
 		 if(user==null) {
 			 resp.sendRedirect(req.getContextPath()+"/login.jsp?error=illegal");
+			 return;
+		 }
+		 
+		 User fresh=UserDao.findById(user.getId());
+		 if(fresh==null) {
+			 session.invalidate();
+			 resp.sendRedirect(req.getContextPath()+"/login.jsp?error=illegal");
+			 return;
+		 }
+		 user=fresh;
+		 session.setAttribute(LoginFilter.LOGIN_USER, fresh);
+		 
+		 // 已登录但账号被停用 → 立即踢下线
+		 if(user.getStatus()==0) {
+			 session.invalidate();
+			 resp.sendRedirect(req.getContextPath()+"/login.jsp?error=disabled");
 			 return;
 		 }
 		 
@@ -61,14 +88,15 @@ public class AuthFilter implements Filter{
 	 }
 
 	 private Perm match(String path) {
-		 Perm hit=null;
-		 int best=-1;
-		 for(Map.Entry<String, Perm>e:RULES.entrySet()) {
-			 if(path.startsWith(e.getKey())&&e.getKey().length()>best) {
-				 best=e.getKey().length();
-				 hit=e.getValue();
-			 }
+		 // 先精确命中
+		 Perm hit = RULES.get(path);
+		 if (hit != null) {
+			 return hit;
 		 }
-		 return hit;
+		 // 未映射的 .jsp 直连一律拦截（防止绕过 Servlet 直接访问 JSP）
+		 if (path.endsWith(".jsp")) {
+			 return Perm.PWD_CHANGE;
+		 }
+		 return null;
 	 }
 }
