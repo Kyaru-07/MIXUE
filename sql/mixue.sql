@@ -7,6 +7,7 @@
 CREATE DATABASE IF NOT EXISTS mixue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE mixue;
 
+DROP TABLE IF EXISTS user_leave_record;
 DROP TABLE IF EXISTS recipe;
 DROP TABLE IF EXISTS supplier;
 DROP TABLE IF EXISTS stock_log;
