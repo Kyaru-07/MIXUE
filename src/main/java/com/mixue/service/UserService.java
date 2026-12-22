@@ -90,6 +90,12 @@ public class UserService {
 		if(op==Role.BOSS||op==Role.HR) {
 			// 老板看全部；人事经理的查询结果随后由 canManage 过滤，只剩区域经理/采购经理/店长
 			all=UserDao.search(kw,null,null);
+		}else if(op==Role.REGION) {
+			// 区域经理只查本区域的员工，再按 canManage 过滤（只剩本区域店长）
+			if(operator.getRegion()==null||operator.getRegion().trim().isEmpty()) {
+				return List.of();
+			}
+			all=UserDao.search(kw,operator.getRegion(),null);
 		}else {
 			return List.of();
 		}
@@ -117,6 +123,9 @@ public class UserService {
 		}
 		if (op == Role.HR) {
 			return List.of(Role.REGION, Role.PURCHASE, Role.STORE);
+		}
+		if (op == Role.REGION) {
+			return List.of(Role.STORE);
 		}
 		return List.of();
 	}
@@ -234,6 +243,9 @@ public class UserService {
 		}
 		if(op==Role.HR) {
 			return tg==Role.REGION||tg==Role.PURCHASE||tg==Role.STORE;
+		}
+		if(op==Role.REGION) {
+			return tg==Role.STORE&&target.getStoreId()!=null&&storeAllowed(operator,target.getStoreId());
 		}
 		return false;
 	}

@@ -116,7 +116,8 @@ h1 { margin: 0 0 6px; font-size: 22px; }
     font-size: 13.5px;
 }
 .topbar .who { font-weight: 600; }
-.topbar .who span { font-weight: 400; color: #6b7280; margin-left: 6px; }
+.topbar .who span { font-weight: 400; color: #6b7280; margin-left: 8px; }
+.topbar .who .who-user { font-weight: 600; color: #111827; margin-left: 0; }
 .topbar a { margin-left: 14px; color: #3b6cf6; text-decoration: none; }
 
 /* ============ 表格（个人资料页可复用） ============ */

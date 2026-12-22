@@ -51,7 +51,7 @@ public enum Role {
         PERMS.put(HR, EnumSet.of(
                 Perm.EMP_CREATE, Perm.EMP_EDIT, Perm.PWD_CHANGE));
         PERMS.put(REGION, EnumSet.of(
-                Perm.STORE_EDIT, Perm.STOCK_VIEW, Perm.STOCK_ADJUST,
+                Perm.STORE_EDIT, Perm.EMP_CREATE, Perm.EMP_EDIT, Perm.STOCK_VIEW, Perm.STOCK_ADJUST,
                 Perm.PRODUCT_VIEW, Perm.REPORT_VIEW, Perm.PWD_CHANGE));
         PERMS.put(PURCHASE, EnumSet.of(
                 Perm.MATERIAL_VIEW, Perm.STOCK_IN, Perm.STOCK_VIEW,

@@ -1,6 +1,7 @@
 package com.mixue.service;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.mixue.bean.Kpi;
@@ -39,5 +40,15 @@ public final class ReportService {
 	public static List<ProductRank> productRank(Scope scope, Integer storeId, String region, Integer staffId)
 			throws SQLException {
 		return DAO.productRank(scope, storeId, region, staffId);
+	}
+
+	public static Kpi dailySummary(Scope scope, Integer storeId, String region, Integer staffId,
+			LocalDate from, LocalDate to) throws SQLException {
+		return DAO.dailySummary(scope, storeId, region, staffId, from, to);
+	}
+
+	public static List<ProductRank> productRank(Scope scope, Integer storeId, String region, Integer staffId,
+			LocalDate from, LocalDate to) throws SQLException {
+		return DAO.productRank(scope, storeId, region, staffId, from, to);
 	}
 }

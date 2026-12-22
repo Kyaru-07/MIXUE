@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +25,30 @@ public class ReportDao {
 	public Kpi dailySummary(Scope scope,Integer storeId,String region,Integer staffId)
 		throws SQLException{
 		return summary(scope,storeId,region,staffId);
+	}
+	
+	/** 按区间汇总（含首尾两天）：报表页用 */
+	public Kpi dailySummary(Scope scope,Integer storeId,String region,Integer staffId,LocalDate from,LocalDate to)
+		throws SQLException{
+		String sql = "SELECT COALESCE(SUM(x.amount), 0) AS amount, COALESCE(SUM(x.qty), 0) AS cups"
+				+ " FROM sale x JOIN store s ON s.id = x.store_id"
+				+ " WHERE x.created_at >= ? AND x.created_at < ?"
+				+ scopeSql(scope);
+		Kpi k = new Kpi();
+		try (Connection conn = DBUtil.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setTimestamp(1, fromOf(from));
+			ps.setTimestamp(2, toOf(to));
+			bindScope(ps, 3, scope, storeId, region, staffId);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					k.setAmount(rs.getBigDecimal("amount"));
+					k.setCups(rs.getInt("cups"));
+				}
+			}
+		}
+		k.setAvgPrice(avg(k.getAmount(), k.getCups()));
+		return k;
 	}
 	
 	private Kpi summary(Scope scope, Integer storeId, String region, Integer staffId) throws SQLException {
@@ -134,6 +160,46 @@ public class ReportDao {
 		return rows;
 	}
 	
+	/** 按区间统计商品销量（含首尾两天）：报表页用 */
+	public List<ProductRank> productRank(Scope scope, Integer storeId, String region, Integer staffId,
+			LocalDate from, LocalDate to) throws SQLException {
+		String sql = "SELECT p.id AS product_id, p.name AS product_name,"
+				+ " COALESCE(SUM(x.qty), 0) AS cups, COALESCE(SUM(x.amount), 0) AS amount"
+				+ " FROM sale x"
+				+ " JOIN product p ON p.id = x.product_id"
+				+ " JOIN store s ON s.id = x.store_id"
+				+ " WHERE x.created_at >= ? AND x.created_at < ?"
+				+ scopeSql(scope)
+				+ " GROUP BY p.id, p.name"
+				+ " ORDER BY cups DESC, p.id";
+		List<ProductRank> rows = new ArrayList<>();
+		try (Connection conn = DBUtil.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setTimestamp(1, fromOf(from));
+			ps.setTimestamp(2, toOf(to));
+			bindScope(ps, 3, scope, storeId, region, staffId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					ProductRank r = new ProductRank();
+					r.setProductId(rs.getInt("product_id"));
+					r.setProductName(rs.getString("product_name"));
+					r.setCups(rs.getInt("cups"));
+					r.setAmount(rs.getBigDecimal("amount"));
+					rows.add(r);
+				}
+			}
+		}
+		return rows;
+	}
+	
+	private Timestamp fromOf(LocalDate d) {
+		return Timestamp.valueOf(d.atStartOfDay());
+	}
+
+	private Timestamp toOf(LocalDate d) {
+		return Timestamp.valueOf(d.plusDays(1).atStartOfDay());
+	}
+
 	private String scopeSql(Scope scope) {
 		if (scope == Scope.REGION) {
 			return " AND s.region = ?";

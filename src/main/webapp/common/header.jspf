@@ -15,8 +15,9 @@
 %>
 <div class="topbar">
     <div class="who">
-        <%= headerUser == null ? "" : headerUser.getRealName() %>
-        <span><%= headerRole == null ? "" : headerRole.getLabel() %><%= headerScope.isEmpty() ? "" : " · " + headerScope %></span>
+        <span class="who-user"><%= headerUser == null ? "" : headerUser.getUsername() %></span>
+        <span class="who-name"><%= headerUser == null ? "" : headerUser.getRealName() %></span>
+        <span class="who-role"><%= headerRole == null ? "" : headerRole.getLabel() %><%= headerScope.isEmpty() ? "" : " · " + headerScope %></span>
     </div>
     <a href="${pageContext.request.contextPath}/logout">退出登录</a>
 </div>

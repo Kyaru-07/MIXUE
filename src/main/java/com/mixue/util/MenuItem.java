@@ -39,7 +39,7 @@ public class MenuItem {
 	            new MenuItem("供应商管理", "/secure/supplierList", Perm.SUPPLIER_VIEW),
 	            new MenuItem("商品管理", "/secure/product/list", Perm.PRODUCT_VIEW),
 	            new MenuItem("出品录入", "/secure/saleAdd", Perm.SALE_CREATE),
-	            new MenuItem("日报查看", "/secure/reportDaily", Perm.REPORT_VIEW),
+	            new MenuItem("营业报表", "/secure/reportDaily", Perm.REPORT_VIEW),
 	            new MenuItem("修改密码", "/secure/password", Perm.PWD_CHANGE));
 	  
 	  public static List<MenuItem> forRole(Role role){
