@@ -107,18 +107,6 @@ function checkPhoneFormat(label){
 		hint.textContent=text||'';
 	}
 
-	function showTop(message){
-		var box=document.getElementById('topMsg');
-		if(!box){
-			box=document.querySelector('.msg.error');
-		}
-		if(!box){
-			return;
-		}
-		box.className='msg error';
-		box.textContent=message;
-	}
-
 	function validateField(field){
 		var input=document.getElementById(field.id);
 		if(!input){
@@ -162,7 +150,6 @@ function checkPhoneFormat(label){
 			});
 			if(firstError){
 				event.preventDefault();
-				showTop(firstError.message);
 				firstError.input.focus();
 			}
 		});
