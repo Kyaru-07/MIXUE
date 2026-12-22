@@ -1,9 +1,10 @@
 package com.mixue.bean;
 
 /**
- * 权限点，共 11 个，菜单、路由拦截、Service 判断都用它。
+ * 权限点，菜单、路由拦截、Service 判断都用它。
  */
 public enum Perm {
+    DASHBOARD_VIEW("驾驶舱"),
     STORE_EDIT("门店维护"),
     EMP_CREATE("员工新增"),
     EMP_EDIT("员工修改"),
@@ -11,6 +12,8 @@ public enum Perm {
     STOCK_IN("原料入库"),
     STOCK_VIEW("库存查看"),
     STOCK_ADJUST("库存调整"),
+    SUPPLIER_VIEW("采购商查看"),
+    SUPPLIER_EDIT("采购商维护"),
     PRODUCT_VIEW("商品查看"),
     SALE_CREATE("出品录入"),
     REPORT_VIEW("日报查看"),

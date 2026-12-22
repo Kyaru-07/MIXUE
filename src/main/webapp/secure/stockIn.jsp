@@ -14,8 +14,9 @@
 <div class="page">
     <div class="card">
         <h1>原料入库</h1>
-        <p class="sub">库存 +1 和写流水在同一个事务里；门店取自登录账号（店长）或下拉选择（老板/区域经理）</p>
+        <p class="sub">库存 +1 和写流水在同一个事务里；门店由下拉选择（老板 / 采购经理）</p>
 
+        <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
         <div class="msg error">${not empty message and empty errorField ? message : ''}</div>
 
         <form method="post" action="${ctx}/secure/stockIn">
@@ -49,7 +50,7 @@
             </div>
             <div class="actions">
                 <button class="btn" type="submit">提交入库</button>
-                <a class="btn btn-secondary" href="${ctx}/secure/stockList">取消</a>
+                <a class="btn btn-secondary" href="${ctx}/secure/home.jsp">取消</a>
             </div>
         </form>
     </div>

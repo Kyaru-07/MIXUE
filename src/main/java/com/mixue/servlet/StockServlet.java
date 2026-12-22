@@ -61,10 +61,6 @@ public class StockServlet extends HttpServlet{
 				req.setAttribute("filterStore", filterStore);
 				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion(), filterStore));
 	            req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20, filterStore));
-	            String mid=req.getParameter("mid");
-	            if(mid!=null&&!mid.isBlank()) {
-	            	req.setAttribute("editing", materialService.findById(Integer.parseInt(mid)));
-	            }
 	            forward(req, resp, "/secure/stockList.jsp");
 			}catch (SQLException e) {
 	            throw new ServletException(e);
@@ -113,10 +109,10 @@ public class StockServlet extends HttpServlet{
 	                req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
 	                req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20));
 	                req.setAttribute("openForm", isIn ? "in" : "adjust");
-	                forward(req, resp, "/secure/stockList.jsp");
+	                forward(req, resp, isIn ? "/secure/stockIn.jsp" : "/secure/stockList.jsp");
 	                return;
 	            }
-	            resp.sendRedirect(req.getContextPath() + "/secure/stockList?ok=1");
+	            resp.sendRedirect(req.getContextPath() + (isIn ? "/secure/stockIn?ok=1" : "/secure/stockList?ok=1"));
 	        } catch (SQLException e) {
 	            throw new ServletException(e);
 	        }

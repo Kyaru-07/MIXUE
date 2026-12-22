@@ -10,13 +10,13 @@
 	
 	function refresh(){
 		var r=role.value;
-		var showStore=(r==='STORE'||r==='STAFF');
+		var showStore=(r==='STORE');
 		var showRegion=(r==='REGION');
 		
 		rowStore.style.display=showStore?'':'none';
 		rowRegion.style.display=showRegion?'':'none';
 		storeSel.disabled=!showStore;
-		regionInp.Disabled=!showRegion;
+		regionInp.disabled=!showRegion;
 	}
 	role.addEventListener('change',refresh);
 	refresh();

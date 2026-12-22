@@ -13,7 +13,7 @@
 <div class="page page-wide">
     <div class="card">
         <h1>员工管理</h1>
-        <p class="sub">${sessionScope.loginUser.role == 'BOSS' ? '全部门店员工' : (sessionScope.loginUser.role == 'REGION' ? '仅显示本区域员工' : '仅显示本店员工')}</p>
+        <p class="sub">${sessionScope.loginUser.role == 'BOSS' ? '全部门店员工' : '仅显示区域经理、采购经理和店长'}</p>
         <div class="msg ok"><%= "1".equals(request.getParameter("msg")) ? "操作成功" : "" %></div>
         <form class="search" method="get" action="${pageContext.request.contextPath}/secure/employeeList">
             <span>关键字</span>
@@ -52,7 +52,7 @@
     }
 %>
         </table>
-        <div class="links"><a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'||sessionScope.loginUser.role=='REGION'?'/secure/dashboard.jsp':'/secure/home.jsp'}">返回首页</a></div>
+        <div class="links"><a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'?'/secure/dashboard.jsp':'/secure/home.jsp'}">返回首页</a></div>
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>

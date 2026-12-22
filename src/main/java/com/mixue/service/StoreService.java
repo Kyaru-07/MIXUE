@@ -17,7 +17,7 @@ public class StoreService {
     public static List<Store> list(User user, String keyword) {
         Role role = Role.of(user == null ? null : user.getRole());
         String kw = keyword == null || keyword.trim().isEmpty() ? null : keyword.trim();
-        if (role == Role.BOSS) {
+        if (role == Role.BOSS || role == Role.HR || role == Role.PURCHASE) {
             return StoreDao.search(kw, null);
         }
         if (role == Role.REGION) {
@@ -106,7 +106,7 @@ public class StoreService {
     		return List.of();
     	}
     	Role role=Role.of(user.getRole());
-    	if(role==Role.BOSS||role==Role.REGION) {
+    	if(role==Role.BOSS||role==Role.REGION||role==Role.PURCHASE) {
     		return list(user,null);
     	}
     	List<Store>one=new ArrayList<>();

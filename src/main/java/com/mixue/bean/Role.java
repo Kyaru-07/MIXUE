@@ -11,9 +11,10 @@ import java.util.Set;
  */
 public enum Role {
     BOSS("老板"),
+    HR("人事经理"),
     REGION("区域经理"),
-    STORE("店长"),
-    STAFF("店员");
+    PURCHASE("采购经理"),
+    STORE("店长");
 
     private final String label;
 
@@ -25,9 +26,9 @@ public enum Role {
         return label;
     }
 
-    /** 老板和区域经理登录后进驾驶舱，店长和店员进业务选择页 */
+    /** 只有老板登录后进驾驶舱，其余角色进各自的工作台 */
     public boolean isDashboardHome() {
-        return this == BOSS || this == REGION;
+        return this == BOSS;
     }
 
     /** 权限码用名字（STORE_EDIT 等），与 Perm.name() 对齐 */
@@ -45,19 +46,19 @@ public enum Role {
     private static final Map<Role, Set<Perm>> PERMS = new EnumMap<>(Role.class);
 
     static {
+        // 老板拥有全部功能（含以后新增的权限点）
         PERMS.put(BOSS, EnumSet.allOf(Perm.class));
+        PERMS.put(HR, EnumSet.of(
+                Perm.EMP_CREATE, Perm.EMP_EDIT, Perm.PWD_CHANGE));
         PERMS.put(REGION, EnumSet.of(
-                Perm.STORE_EDIT, Perm.EMP_CREATE, Perm.EMP_EDIT,
-                Perm.MATERIAL_VIEW, Perm.STOCK_IN, Perm.STOCK_VIEW,
-                Perm.STOCK_ADJUST, Perm.PRODUCT_VIEW, Perm.SALE_CREATE,
-                Perm.REPORT_VIEW, Perm.PWD_CHANGE));
+                Perm.STORE_EDIT, Perm.STOCK_VIEW, Perm.STOCK_ADJUST,
+                Perm.PRODUCT_VIEW, Perm.REPORT_VIEW, Perm.PWD_CHANGE));
+        PERMS.put(PURCHASE, EnumSet.of(
+                Perm.MATERIAL_VIEW, Perm.STOCK_IN,
+                Perm.SUPPLIER_VIEW, Perm.SUPPLIER_EDIT, Perm.PWD_CHANGE));
         PERMS.put(STORE, EnumSet.of(
-                Perm.EMP_CREATE, Perm.EMP_EDIT,
-                Perm.MATERIAL_VIEW, Perm.STOCK_IN, Perm.STOCK_VIEW,
-                Perm.STOCK_ADJUST, Perm.PRODUCT_VIEW, Perm.SALE_CREATE,
-                Perm.REPORT_VIEW, Perm.PWD_CHANGE));
-        PERMS.put(STAFF, EnumSet.of(
-                Perm.STOCK_VIEW, Perm.SALE_CREATE, Perm.REPORT_VIEW, Perm.PWD_CHANGE));
+                Perm.STOCK_VIEW, Perm.STOCK_ADJUST,
+                Perm.SALE_CREATE, Perm.PWD_CHANGE));
     }
 
     public boolean can(Perm perm) {

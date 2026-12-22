@@ -140,7 +140,7 @@ public class EmployeeServlet extends HttpServlet {
 
     private static List<Store> storesFor(User operator) {
         Role r = Role.of(operator.getRole());
-        if (r == Role.BOSS || r == Role.REGION) {
+        if (r == Role.BOSS || r == Role.REGION || r == Role.HR) {
             return StoreService.list(operator, null);
         }
         List<Store> single = new ArrayList<>();

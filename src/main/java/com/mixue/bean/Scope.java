@@ -11,10 +11,9 @@ public enum Scope {
             return SELF;
         }
         return switch (role) {
-            case BOSS -> ALL;
+            case BOSS, HR, PURCHASE -> ALL;
             case REGION -> REGION;
             case STORE -> STORE;
-            case STAFF -> SELF;
         };
     }
 }

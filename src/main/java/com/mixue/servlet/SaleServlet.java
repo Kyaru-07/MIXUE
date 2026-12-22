@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mixue.bean.Perm;
 import com.mixue.bean.Product;
 import com.mixue.bean.Role;
 import com.mixue.bean.Scope;
@@ -37,8 +38,7 @@ public class SaleServlet extends HttpServlet{
         Scope scope = Scope.of(Role.of(user.getRole()));
         try {
             if ("/secure/saleAdd".equals(req.getServletPath())) {
-                req.setAttribute("products", enabledProducts());
-                req.setAttribute("stores", storeChoices(user));
+                addSaleAddAttrs(req, user);
                 req.getRequestDispatcher("/secure/saleAdd.jsp").forward(req, resp);
                 return;
             }
@@ -75,12 +75,13 @@ public class SaleServlet extends HttpServlet{
                 req.setAttribute("pickedStoreId", storeId);
                 req.setAttribute("pickedProductId", productId);
                 req.setAttribute("pickedQty", rawQty);
-                req.setAttribute("products", enabledProducts());
-                req.setAttribute("stores", storeChoices(user));
+                addSaleAddAttrs(req, user);
                 req.getRequestDispatcher("/secure/saleAdd.jsp").forward(req, resp);
                 return;
             }
-            resp.sendRedirect(req.getContextPath() + "/secure/saleList?ok=1");
+            Role role = Role.of(user.getRole());
+            boolean canList = role != null && role.can(Perm.REPORT_VIEW);
+            resp.sendRedirect(req.getContextPath() + (canList ? "/secure/saleList?ok=1" : "/secure/saleAdd?ok=1"));
         } catch (SQLException e) {
             throw new ServletException(e);
         }
@@ -110,9 +111,22 @@ public class SaleServlet extends HttpServlet{
         return 0;
     }
 
+    private void addSaleAddAttrs(HttpServletRequest req, User user) throws SQLException {
+        req.setAttribute("products", enabledProducts());
+        List<Store> stores = storeChoices(user);
+        req.setAttribute("stores", stores);
+        boolean locked = user.getStoreId() != null;
+        req.setAttribute("storeLocked", locked);
+        if (locked && !stores.isEmpty()) {
+            req.setAttribute("storeName", stores.get(0).getName());
+        }
+        Role role = Role.of(user.getRole());
+        req.setAttribute("canViewList", role != null && role.can(Perm.REPORT_VIEW));
+    }
+
     private List<Store> storeChoices(User user) {
         Role role = Role.of(user.getRole());
-        if (role == Role.BOSS || role == Role.REGION) {
+        if (role == Role.BOSS) {
             return StoreService.list(user, null);
         }
         List<Store> one = new ArrayList<>();

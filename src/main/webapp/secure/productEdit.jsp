@@ -38,5 +38,6 @@
         </div>
     </form>
 </div>
+<%@ include file="/common/footer.jspf" %>
 </body>
 </html>

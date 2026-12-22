@@ -15,5 +15,6 @@
         <a class="btn" href="${pageContext.request.contextPath}/">回到登录页</a>
     </div>
 </div>
+<%@ include file="/common/footer.jspf" %>
 </body>
 </html>

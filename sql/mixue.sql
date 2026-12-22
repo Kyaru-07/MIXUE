@@ -5,6 +5,7 @@
 CREATE DATABASE IF NOT EXISTS mixue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE mixue;
 
+DROP TABLE IF EXISTS supplier;
 DROP TABLE IF EXISTS stock_log;
 DROP TABLE IF EXISTS sale;
 DROP TABLE IF EXISTS product;
@@ -31,7 +32,7 @@ CREATE TABLE sys_user (
   salt            CHAR(16)    NOT NULL,
   real_name       VARCHAR(30) NOT NULL,
   phone           VARCHAR(20),
-  role            ENUM('BOSS','REGION','STORE','STAFF') NOT NULL,
+  role            ENUM('BOSS','HR','REGION','PURCHASE','STORE') NOT NULL,
   store_id        INT NULL,
   region          VARCHAR(30) NULL,
   status          TINYINT NOT NULL DEFAULT 1,
@@ -90,12 +91,32 @@ CREATE TABLE stock_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============ 种子数据 ============
+CREATE TABLE supplier (
+  id         INT PRIMARY KEY AUTO_INCREMENT,
+  name       VARCHAR(50) NOT NULL UNIQUE,
+  contact    VARCHAR(30),
+  phone      VARCHAR(20),
+  region     VARCHAR(30),
+  address    VARCHAR(100),
+  status     TINYINT NOT NULL DEFAULT 1,
+  remark     VARCHAR(100),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO supplier (name, contact, phone, region, address, remark) VALUES
+ ('华中糖业经销部','陈经理','027-66660001','华中一区','武汉市洪山区白沙洲市场 A12','糖浆、奶粉供应商'),
+ ('茶语茶叶批发','李经理','027-66660002','华中一区','武汉市汉阳区茶叶市场 B3','茶叶、珍珠供应商');
 INSERT INTO store (id, code, name, region, address, phone) VALUES
  (1,'ST001','武汉光谷店','华中一区','武汉市洪山区光谷步行街 1 号','027-88880001'),
  (2,'ST002','武汉街道口店','华中一区','武汉市洪山区珞喻路 10 号','027-88880002');
 
 INSERT INTO sys_user (username,password,salt,real_name,phone,role,store_id,region,status,must_change_pwd) VALUES
- ('boss','a1f99ad624d58db3f450404ed4d08091aabd9cba9e4518413a9f3ec0f21ba739','b0b0b0b0b0b0b0b0','老板','13800000001','BOSS',NULL,NULL,1,0),('region','6a31096d7856a0f9c90f3bc52a5110a63affa9ef75d8b78408249d88b9d98c22','r1r1r1r1r1r1r1r1','华中区域经理','13800000002','REGION',NULL,'华中一区',1,0),('store1','c6f5fa20759889e6f1824629e54836515018e6cac7825bf2df997ea9301b225a','s1s1s1s1s1s1s1s1','武汉光谷店长','13800000003','STORE',1,NULL,1,0),('store2','6b00217be47806aaa5a718d3af66bfcbf3d7e4f1005153decee974c8cdecdd62','s2s2s2s2s2s2s2s2','武汉街道口店长','13800000004','STORE',2,NULL,1,0),('staff1','b8c8fb2490aa33960bdb7e16190becf9c32cd666871b56c759017d8d448d488c','u1u1u1u1u1u1u1u1','光谷店员小王','13800000005','STAFF',1,NULL,1,0),('staff2','328b64637aa05cc43b4d669ee19ce3952499ed713a03fc9c63ae77871eb29238','u2u2u2u2u2u2u2u2','光谷店员小李','13800000006','STAFF',1,NULL,1,0);
+ ('boss','a1f99ad624d58db3f450404ed4d08091aabd9cba9e4518413a9f3ec0f21ba739','b0b0b0b0b0b0b0b0','老板','13800000001','BOSS',NULL,NULL,1,0),
+ ('hr','edc0770c87bd44f9aaa78173cb195d3cfb6414853f9e15b07b9c769907023ec1','h1h1h1h1h1h1h1h1','人事经理','13800000007','HR',NULL,NULL,1,0),
+ ('purchase','10018164af8161ece282f1843734c401925c9296e20abe6b778471a45143f3f6','p1p1p1p1p1p1p1p1','采购经理','13800000008','PURCHASE',NULL,NULL,1,0),
+ ('region','6a31096d7856a0f9c90f3bc52a5110a63affa9ef75d8b78408249d88b9d98c22','r1r1r1r1r1r1r1r1','华中区域经理','13800000002','REGION',NULL,'华中一区',1,0),
+ ('store1','c6f5fa20759889e6f1824629e54836515018e6cac7825bf2df997ea9301b225a','s1s1s1s1s1s1s1s1','武汉光谷店长','13800000003','STORE',1,NULL,1,0),
+ ('store2','6b00217be47806aaa5a718d3af66bfcbf3d7e4f1005153decee974c8cdecdd62','s2s2s2s2s2s2s2s2','武汉街道口店长','13800000004','STORE',2,NULL,1,0);
 
 INSERT INTO material (id, name, unit, unit_price, warn_qty) VALUES
  (1,'珍珠','kg',18.00,5.00),

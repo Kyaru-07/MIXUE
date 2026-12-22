@@ -4,7 +4,6 @@ package com.mixue.service;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
@@ -85,12 +84,9 @@ public class UserService {
 		Role op=Role.of(operator==null?null:operator.getRole());
 		String kw=keyword==null||keyword.trim().isEmpty()?null:keyword.trim();
 		List<User> all;
-		if(op==Role.BOSS) {
+		if(op==Role.BOSS||op==Role.HR) {
+			// 老板看全部；人事经理的查询结果随后由 canManage 过滤，只剩区域经理/采购经理/店长
 			all=UserDao.search(kw,null,null);
-		}else if(op==Role.REGION&&operator.getRegion()!=null) {
-			all=UserDao.search(kw,operator.getRegion(),null);
-		}else if(op==Role.STORE&&operator.getStoreId()!=null) {
-			all=UserDao.search(kw, null, operator.getStoreId());
 		}else {
 			return List.of();
 		}
@@ -114,13 +110,10 @@ public class UserService {
 	public static List<Role> assignableRoles(User operator) {
 		Role op = Role.of(operator == null ? null : operator.getRole());
 		if (op == Role.BOSS) {
-			return List.of(Role.REGION, Role.STORE, Role.STAFF);
+			return List.of(Role.HR, Role.REGION, Role.PURCHASE, Role.STORE);
 		}
-		if (op == Role.REGION) {
-			return List.of(Role.STORE, Role.STAFF);
-		}
-		if (op == Role.STORE) {
-			return List.of(Role.STAFF);
+		if (op == Role.HR) {
+			return List.of(Role.REGION, Role.PURCHASE, Role.STORE);
 		}
 		return List.of();
 	}
@@ -164,7 +157,7 @@ public class UserService {
 				return "区域名称不能超过 30 个字符";
 			}
 			form.setStoreId(null);
-		} else {
+		} else if (target == Role.STORE) {
 			if (form.getStoreId() == null) {
 				return "请选择所属门店";
 			}
@@ -172,6 +165,10 @@ public class UserService {
 				return "不能选择职责范围外的门店";
 			}
 			form.setRegion(null);
+		} else {
+			// 人事经理、采购经理：不绑定门店和区域
+			form.setRegion(null);
+			form.setStoreId(null);
 		}
 	
 		if (old != null && old.getRegion() != null
@@ -232,25 +229,8 @@ public class UserService {
 		if(op==Role.BOSS) {
 			return tg!=Role.BOSS;
 		}
-		if(op==Role.REGION) {
-			return (tg==Role.STORE||tg==Role.STAFF)&&inRegion(operator,target);
-		}
-		if(op==Role.STORE) {
-			return tg==Role.STAFF&&Objects.equals(operator.getStoreId(), target.getStoreId());
-		}
-		return false;
-	}
-	
-	private static boolean inRegion(User operator,User target) {
-		if (operator.getRegion() == null || operator.getRegion().isEmpty()) {
-			return false;
-		}
-		if (operator.getRegion().equals(target.getRegion())) {
-			return true;
-		}
-		if (target.getStoreId() != null) {
-			Store s = StoreDao.findById(target.getStoreId());
-			return s != null && operator.getRegion().equals(s.getRegion());
+		if(op==Role.HR) {
+			return tg==Role.REGION||tg==Role.PURCHASE||tg==Role.STORE;
 		}
 		return false;
 	}
@@ -261,7 +241,7 @@ public class UserService {
 		if (s == null) {
 			return false;
 		}
-		if (op == Role.BOSS) {
+		if (op == Role.BOSS || op == Role.HR) {
 			return true;
 		}
 		if (op == Role.REGION) {

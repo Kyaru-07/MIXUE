@@ -21,10 +21,10 @@
         <h1><%= isNew ? "新增员工" : "编辑员工" %></h1>
        <div class="msg error"><%= request.getAttribute("errorField") == null && 
        request.getAttribute("error") != null ? request.getAttribute("error") : "" %></div>
-        <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
+        <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit" novalidate>
             <input type="hidden" name="id" value="<%= isNew ? 0 : e.getId() %>">
             <div class="row"><label>用户名</label>
-                <input type="text" name="username" maxlength="30" value="<%= e == null || 
+                <input id="username" type="text" name="username" maxlength="30" value="<%= e == null || 
                 e.getUsername() == null ? "" : e.getUsername() %>" <%= isNew ? "" : "readonly" %> required>
                 <span class="hint<%= "username".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="usernameHint">
                 <%= "username".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
@@ -82,6 +82,7 @@
     </div>
 </div>
 <script type="text/javascript" src="${pageContext.request.contextPath}/js/employeeEdit.js"></script>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/validate.js"></script>
 <%@ include file="/common/footer.jspf" %>
 </body>
 </html>

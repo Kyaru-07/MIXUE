@@ -43,5 +43,7 @@
 		</div>
 	</form>
 </div>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/validate.js"></script>
+<%@ include file="/common/footer.jspf" %>
 </body>
 </html>

@@ -30,9 +30,13 @@ public class MenuItem {
 	}
 	
 	  private static final List<MenuItem> ALL = List.of(
+	            new MenuItem("驾驶舱", "/secure/dashboard.jsp", Perm.DASHBOARD_VIEW),
 	            new MenuItem("门店维护", "/secure/storeList", Perm.STORE_EDIT),
 	            new MenuItem("员工管理", "/secure/employeeList", Perm.EMP_EDIT),
-	            new MenuItem("原料与库存", "/secure/stockList", Perm.STOCK_VIEW),
+	            new MenuItem("原料管理", "/secure/material/list", Perm.MATERIAL_VIEW),
+	            new MenuItem("原料入库", "/secure/stockIn", Perm.STOCK_IN),
+	            new MenuItem("库存管理", "/secure/stockList", Perm.STOCK_VIEW),
+	            new MenuItem("采购商管理", "/secure/supplierList", Perm.SUPPLIER_VIEW),
 	            new MenuItem("商品管理", "/secure/product/list", Perm.PRODUCT_VIEW),
 	            new MenuItem("出品录入", "/secure/saleAdd", Perm.SALE_CREATE),
 	            new MenuItem("日报查看", "/secure/reportDaily", Perm.REPORT_VIEW),

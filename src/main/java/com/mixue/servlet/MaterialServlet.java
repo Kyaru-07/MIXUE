@@ -27,7 +27,7 @@ public class MaterialServlet extends HttpServlet{
 	
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
 		User user = currentUser(req);
-		if(user == null) {
+		if (user == null) {
 			resp.sendRedirect(req.getContextPath() + "/login.jsp");
 			return;
 		}
@@ -70,20 +70,14 @@ public class MaterialServlet extends HttpServlet{
 			String err = service.save(m);
 			if(err != null) {
 				String[] parts = err.split("\\|", 2);
-				Scope scope = Scope.of(Role.of(user.getRole()));
-				StockService stockService = new StockService();
 				req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
 				req.setAttribute("message", parts.length > 1 ? parts[1] : err);
-                req.setAttribute("editing", m);
-                req.setAttribute("openForm", "material");
-                req.setAttribute("materials", service.list());
-                req.setAttribute("list", stockService.list(scope, user.getStoreId(), user.getRegion()));
-                req.setAttribute("logs", stockService.logs(scope, user.getStoreId(), user.getRegion(), 20));
-                req.setAttribute("stores", StoreService.choices(user));
-                req.getRequestDispatcher("/secure/stockList.jsp").forward(req, resp);
-                return;
+				req.setAttribute("editing", m);
+				req.setAttribute("list", service.list());
+				req.getRequestDispatcher("/secure/materialList.jsp").forward(req, resp);
+				return;
 			}
-			resp.sendRedirect(req.getContextPath() + "/secure/stockList?ok=1");
+			resp.sendRedirect(req.getContextPath() + "/secure/material/list?ok=1");
 		}catch (SQLException e) {
             throw new ServletException(e);
         }
@@ -111,6 +105,6 @@ public class MaterialServlet extends HttpServlet{
     
     private static boolean canWrite(User user) {
         Role role = Role.of(user.getRole());
-        return role == Role.BOSS || role == Role.REGION;
+        return role == Role.BOSS || role == Role.PURCHASE;
     }
 }

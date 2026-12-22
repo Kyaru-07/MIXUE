@@ -20,12 +20,12 @@
 		<div class="msg ok">${requestScope.ok}</div>
 		<div class="msg error">${empty requestScope.errorField?requestScope.error:''}</div>
 		
-		<form method="post" action="${pageContext.request.contextPath}/secure/password">
+		<form id="passwordForm" method="post" action="${pageContext.request.contextPath}/secure/password">
 <% if (!mustChange) { %>
 			<div class="row">
 				<label for="oldPassword">原密码</label>
 				<input id="oldPassword" name="oldPassword" type="password">
-				<span class="hint ${requestScope.errorField=='oldPassword'?'error':'' }">
+				<span class="hint ${requestScope.errorField=='oldPassword'?'error':'' }" id="oldPasswordHint">
 				${requestScope.errorField=='oldPassword'?requestScope.error: ''} </span>
 			</div>
 <% } %>
@@ -33,14 +33,14 @@
 			<div class="row" >
 				<label for="newPassword">新密码</label>
 				<input id="newPassword" name="newPassword" type="password">
-				<span class="hint ${requestScope.errorField=='newPassword'?'error':'' }">
+				<span class="hint ${requestScope.errorField=='newPassword'?'error':'' }" id="newPasswordHint">
 				${requestScope.errorField=='newPassword'?requestScope.error: ''} </span>
 			</div>
 			
 			<div class="row">
 				<label for="confirmPassword">确认密码</label>
 				<input id="confirmPassword" name="confirmPassword" type="password">
-				<span class="hint ${requestScope.errorField=='confirmPassword'?'error':'' }">
+				<span class="hint ${requestScope.errorField=='confirmPassword'?'error':'' }" id="confirmPasswordHint">
 				${requestScope.errorField=='confirmPassword'?requestScope.error: ''} </span>
 			</div>
 			
@@ -54,5 +54,7 @@
 		</form>
 	</div>
 </div>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/validate.js"></script>
+<%@ include file="/common/footer.jspf" %>
 </body>
 </html>

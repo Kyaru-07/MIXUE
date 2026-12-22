@@ -14,7 +14,7 @@
 <div class="page page-wide">
 	<div class="card">
 		<h1>今日日报</h1>
-		<p class="sub">老板看全司，区域经理看本区，店长看本店，店员看本人（口径由登录人决定）</p>
+		<p class="sub">老板看全司，区域经理看本区（口径由登录人决定）</p>
 
 		<table class="table-users">
 			<thead>

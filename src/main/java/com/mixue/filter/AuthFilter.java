@@ -22,6 +22,8 @@ public class AuthFilter implements Filter{
 	private static final Map<String,Perm> RULES=new LinkedHashMap<>();
 	
 	 static {
+	        // 驾驶舱
+	        RULES.put("/secure/dashboard.jsp", Perm.DASHBOARD_VIEW);
 	        // 门店
 	        RULES.put("/secure/storeList",  Perm.STORE_EDIT);
 	        RULES.put("/secure/storeEdit",  Perm.STORE_EDIT);
@@ -39,6 +41,11 @@ public class AuthFilter implements Filter{
 	        // 销售
 	        RULES.put("/secure/saleAdd",  Perm.SALE_CREATE);
 	        RULES.put("/secure/saleList", Perm.REPORT_VIEW);
+	        // 采购商
+	        RULES.put("/secure/supplierList", Perm.SUPPLIER_VIEW);
+	        RULES.put("/secure/supplierList.jsp", Perm.SUPPLIER_VIEW);
+	        RULES.put("/secure/supplierEdit", Perm.SUPPLIER_EDIT);
+	        RULES.put("/secure/supplierEdit.jsp", Perm.SUPPLIER_EDIT);
 	        // 报表与密码
 	        RULES.put("/secure/reportDaily", Perm.REPORT_VIEW);
 	        RULES.put("/secure/password",    Perm.PWD_CHANGE);

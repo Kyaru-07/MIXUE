@@ -6,7 +6,7 @@
     if (headerUser != null && headerRole != null) {
         if (headerRole == Role.REGION) {
             headerScope = headerUser.getRegion() == null ? "" : headerUser.getRegion();
-        } else if (headerRole == Role.STORE || headerRole == Role.STAFF) {
+        } else if (headerRole == Role.STORE) {
             Store headerStore = headerUser.getStoreId() == null ? null
                     : StoreService.findById(headerUser.getStoreId());
             headerScope = headerStore == null ? "" : headerStore.getName();

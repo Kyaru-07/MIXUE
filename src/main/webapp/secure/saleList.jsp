@@ -13,8 +13,8 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="page page-wide">
     <div class="card">
-        <h1>${sessionScope.loginUser.role=='STAFF'?'我的记录':'销售流水'}</h1>
-        <p class="sub">店员只看自己的记录；店长看本店；区域经理看本区；老板看全司</p>
+        <h1>销售流水</h1>
+        <p class="sub">区域经理看本区；老板看全司</p>
 
         <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
 
