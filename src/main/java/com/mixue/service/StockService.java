@@ -11,10 +11,12 @@ import com.mixue.bean.StockView;
 import com.mixue.dao.DBUtil;
 import com.mixue.dao.MaterialDao;
 import com.mixue.dao.StockDao;
+import com.mixue.dao.SupplierDao;
 
 public class StockService {
 	private final StockDao dao = new StockDao();
 	private final MaterialDao materialDao = new MaterialDao();
+	private final SupplierDao supplierDao = new SupplierDao();
 	public List<StockView> list(Scope scope, Integer storeId, String region) throws SQLException {
 		return dao.listByScope(scope, storeId, region);
 	}
@@ -28,12 +30,15 @@ public class StockService {
 		return dao.listLogs(scope, storeId, region, limit, filterStore);
 	}
 	
-	public String stockIn(int storeId, int materialId, BigDecimal qty, int operatorId, String  remark) throws SQLException{
+	public String stockIn(int storeId, int materialId, int supplierId, BigDecimal qty, int operatorId, String  remark) throws SQLException{
 		if(storeId <= 0) {
 			return "storeId|没有可用的门店";
 		}
 		if(materialId <= 0 || materialDao.findById(materialId) == null) {
 			return "materialId|请选择原料";
+		}
+		if(supplierId <= 0 || supplierDao.findById(supplierId) == null) {
+			return "supplierId|请选择供应商";
 		}
 		if(qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
 			return "qty|入库数量必须大于0";
@@ -42,12 +47,13 @@ public class StockService {
 		try {
 			conn.setAutoCommit(false);
 			dao.addQty(conn, storeId, materialId, qty);
-			
+
 			StockLog log = new StockLog();
 			log.setStoreId(storeId);
 			log.setMaterialId(materialId);
 			log.setChangeQty(qty);
 			log.setType("IN");
+			log.setSupplierId(supplierId);
 			log.setRefId(null);
 			log.setOperatorId(operatorId);
 			log.setRemark(remark == null || remark.isBlank() ? "入库" : remark.trim());

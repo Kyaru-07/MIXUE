@@ -41,7 +41,7 @@ public class AuthFilter implements Filter{
 	        // 销售
 	        RULES.put("/secure/saleAdd",  Perm.SALE_CREATE);
 	        RULES.put("/secure/saleList", Perm.REPORT_VIEW);
-	        // 采购商
+	        // 供应商
 	        RULES.put("/secure/supplierList", Perm.SUPPLIER_VIEW);
 	        RULES.put("/secure/supplierList.jsp", Perm.SUPPLIER_VIEW);
 	        RULES.put("/secure/supplierEdit", Perm.SUPPLIER_EDIT);

@@ -83,6 +83,18 @@ function checkRequired(label){
 	};
 }
 
+function checkLength(label,max){
+	return function(value){
+		return value && value.length>max ? label+'不能超过 '+max+' 个字符' : null;
+	};
+}
+
+function checkPhoneFormat(label){
+	return function(value){
+		return value && !/^[0-9-]{5,20}$/.test(value) ? label+'格式不正确（5-20位数字或连字符）' : null;
+	};
+}
+
 (function(){
 	'use strict';
 
@@ -195,5 +207,22 @@ function checkRequired(label){
 	if(document.querySelector('select[name="role"]')){
 		var uname=document.getElementById('username');
 		bind([{id:'username',check:checkUsername}],uname?uname.form:null);
+	}
+
+	/* 供应商新增/编辑页：名称必填、电话格式，与后端 SupplierService.validate 同规则 */
+	var supplierForm=document.getElementById('supplierForm');
+	if(supplierForm){
+		bind([
+			{id:'name',check:function(v){
+				return checkRequired('供应商名称')(v)||checkLength('供应商名称',50)(v);
+			}},
+			{id:'contact',check:checkLength('联系人',30)},
+			{id:'phone',check:function(v){
+				return checkLength('电话',20)(v)||checkPhoneFormat('电话')(v);
+			}},
+			{id:'region',check:checkLength('区域',30)},
+			{id:'address',check:checkLength('地址',100)},
+			{id:'remark',check:checkLength('备注',100)}
+		],supplierForm);
 	}
 })();

@@ -108,7 +108,7 @@
         <h2 style="margin-top:24px">最近流水</h2>
         <table class="table-users">
             <thead>
-                <tr><th>时间</th><th>门店</th><th>原料</th><th>类型</th><th>变动</th><th>备注</th></tr>
+                <tr><th>时间</th><th>门店</th><th>原料</th><th>类型</th><th>变动</th><th>供应商</th><th>备注</th></tr>
             </thead>
             <tbody>
                 <c:forEach var="g" items="${logs}">
@@ -118,11 +118,12 @@
                         <td>${g.materialName}</td>
                         <td>${g.type}</td>
                         <td>${g.changeQty}</td>
+                        <td>${g.type=='IN'?(empty g.supplierName?'-':g.supplierName):'-'} </td>
                         <td>${g.remark}</td>
                     </tr>
                 </c:forEach>
                 <c:if test="${empty logs}">
-                    <tr><td colspan="6" class="empty">暂无流水</td></tr>
+                    <tr><td colspan="7" class="empty">暂无流水</td></tr>
                 </c:if>
             </tbody>
         </table>

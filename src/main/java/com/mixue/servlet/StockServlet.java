@@ -13,6 +13,7 @@ import com.mixue.bean.User;
 import com.mixue.service.MaterialService;
 import com.mixue.service.StockService;
 import com.mixue.service.StoreService;
+import com.mixue.service.SupplierService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -24,8 +25,9 @@ import jakarta.servlet.http.HttpSession;
 @WebServlet(urlPatterns = {"/secure/stockList", "/secure/stockIn", "/secure/stockAdjust"})
 public class StockServlet extends HttpServlet{	
 		private static final long serialVersionUID = 1L;
-		private final StockService service = new StockService();
-		private final MaterialService materialService = new MaterialService();
+	private final StockService service = new StockService();
+	private final MaterialService materialService = new MaterialService();
+	private final SupplierService supplierService = new SupplierService();
 		
 		protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
 			User user = currentUser(req);
@@ -39,6 +41,7 @@ public class StockServlet extends HttpServlet{
 				if("/secure/stockIn".equals(path)) {
 					req.setAttribute("materials", materialService.list());
 					req.setAttribute("stores", storeChoices(user));
+					req.setAttribute("suppliers", supplierService.listEnabled());
 					forward(req, resp, "/secure/stockIn.jsp");
 					return;
 				}
@@ -82,6 +85,7 @@ public class StockServlet extends HttpServlet{
 	        
 	        int storeId = resolveStore(user, req.getParameter("storeId"));
 	        int materialId = parseInt(req.getParameter("materialId"));
+	        int supplierId = parseInt(req.getParameter("supplierId"));
 	        String rawQty = req.getParameter(isIn ? "qty" : "actualQty");
 	        BigDecimal qty = parseDecimal(rawQty);
 	        String remark = trim(req.getParameter("remark"));
@@ -91,7 +95,7 @@ public class StockServlet extends HttpServlet{
 	            if (storeId <= 0) {
 	                err = "storeId|请选择门店";
 	            } else if (isIn) {
-	                err = service.stockIn(storeId, materialId, qty, user.getId(), remark);
+	                err = service.stockIn(storeId, materialId, supplierId, qty, user.getId(), remark);
 	            } else {
 	                err = service.adjust(storeId, materialId, qty, user.getId(), remark);
 	            }
@@ -102,10 +106,16 @@ public class StockServlet extends HttpServlet{
 	                req.setAttribute("message", parts.length > 1 ? parts[1] : err);
 	                req.setAttribute("pickedStoreId", storeId);
 	                req.setAttribute("pickedMaterialId", materialId);
+	                req.setAttribute("pickedSupplierId", supplierId);
 	                req.setAttribute("pickedQty", rawQty);
 	                req.setAttribute("remark", remark);
 	                req.setAttribute("materials", materialService.list());
 	                req.setAttribute("stores", storeChoices(user));
+	                try {
+	                    req.setAttribute("suppliers", supplierService.listEnabled());
+	                } catch (SQLException e) {
+	                    throw new ServletException(e);
+	                }
 	                req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion()));
 	                req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20));
 	                req.setAttribute("openForm", isIn ? "in" : "adjust");

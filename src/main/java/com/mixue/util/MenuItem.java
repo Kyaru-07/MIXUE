@@ -36,7 +36,7 @@ public class MenuItem {
 	            new MenuItem("原料管理", "/secure/material/list", Perm.MATERIAL_VIEW),
 	            new MenuItem("原料入库", "/secure/stockIn", Perm.STOCK_IN),
 	            new MenuItem("库存管理", "/secure/stockList", Perm.STOCK_VIEW),
-	            new MenuItem("采购商管理", "/secure/supplierList", Perm.SUPPLIER_VIEW),
+	            new MenuItem("供应商管理", "/secure/supplierList", Perm.SUPPLIER_VIEW),
 	            new MenuItem("商品管理", "/secure/product/list", Perm.PRODUCT_VIEW),
 	            new MenuItem("出品录入", "/secure/saleAdd", Perm.SALE_CREATE),
 	            new MenuItem("日报查看", "/secure/reportDaily", Perm.REPORT_VIEW),

@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${empty supplier.id||supplier.id==0?'新增采购商':'编辑采购商'} - 蜜雪冰城门店运营管理系统</title>
+<title>${empty supplier.id||supplier.id==0?'新增供应商':'编辑供应商'} - 蜜雪冰城门店运营管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
@@ -13,44 +13,49 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="page">
     <div class="card">
-        <h1>${empty supplier.id||supplier.id==0?'新增采购商':'编辑采购商'}</h1>
+        <h1>${empty supplier.id||supplier.id==0?'新增供应商':'编辑供应商'}</h1>
         <div class="msg error">${message}</div>
 
-        <form method="post" action="${ctx}/secure/supplierEdit">
+        <form id="supplierForm" method="post" action="${ctx}/secure/supplierEdit">
             <input type="hidden" name="id" value="${supplier.id}">
 
             <div class="row">
-                <label>采购商名称</label>
+                <label>供应商名称</label>
                 <div class="field">
-                    <input type="text" name="name" value="${supplier.name}" maxlength="50">
+                    <input type="text" id="name" name="name" value="${supplier.name}" maxlength="50">
+                    <span class="hint" id="nameHint"></span>
                     <span class="hint ${errorField=='name'?'error':''}">${errorField=='name'?message:''}</span>
                 </div>
             </div>
             <div class="row">
                 <label>联系人</label>
                 <div class="field">
-                    <input type="text" name="contact" value="${supplier.contact}" maxlength="30">
+                    <input type="text" id="contact" name="contact" value="${supplier.contact}" maxlength="30">
+                    <span class="hint" id="contactHint"></span>
                     <span class="hint ${errorField=='contact'?'error':''}">${errorField=='contact'?message:''}</span>
                 </div>
             </div>
             <div class="row">
                 <label>电话</label>
                 <div class="field">
-                    <input type="text" name="phone" value="${supplier.phone}" maxlength="20">
+                    <input type="text" id="phone" name="phone" value="${supplier.phone}" maxlength="20">
+                    <span class="hint" id="phoneHint"></span>
                     <span class="hint ${errorField=='phone'?'error':''}">${errorField=='phone'?message:''}</span>
                 </div>
             </div>
             <div class="row">
                 <label>区域</label>
                 <div class="field">
-                    <input type="text" name="region" value="${supplier.region}" maxlength="30">
+                    <input type="text" id="region" name="region" value="${supplier.region}" maxlength="30">
+                    <span class="hint" id="regionHint"></span>
                     <span class="hint ${errorField=='region'?'error':''}">${errorField=='region'?message:''}</span>
                 </div>
             </div>
             <div class="row">
                 <label>地址</label>
                 <div class="field">
-                    <input type="text" name="address" value="${supplier.address}" maxlength="100">
+                    <input type="text" id="address" name="address" value="${supplier.address}" maxlength="100">
+                    <span class="hint" id="addressHint"></span>
                     <span class="hint ${errorField=='address'?'error':''}">${errorField=='address'?message:''}</span>
                 </div>
             </div>
@@ -66,7 +71,8 @@
             <div class="row">
                 <label>备注</label>
                 <div class="field">
-                    <input type="text" name="remark" value="${supplier.remark}" maxlength="100">
+                    <input type="text" id="remark" name="remark" value="${supplier.remark}" maxlength="100">
+                    <span class="hint" id="remarkHint"></span>
                     <span class="hint ${errorField=='remark'?'error':''}">${errorField=='remark'?message:''}</span>
                 </div>
             </div>
@@ -79,5 +85,6 @@
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/validate.js"></script>
 </body>
 </html>

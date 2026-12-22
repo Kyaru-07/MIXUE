@@ -39,6 +39,21 @@ public class SupplierDao {
 		return out;
 	}
 
+	/** 入库下拉用：只返回启用中的供应商 */
+	public List<Supplier> listEnabled() throws SQLException {
+		String sql = "SELECT " + COLS + " FROM supplier WHERE status=1 ORDER BY name";
+		List<Supplier> out = new ArrayList<>();
+		try (Connection con = DBUtil.getConnection();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					out.add(map(rs));
+				}
+			}
+		}
+		return out;
+	}
+
 	public Supplier findById(int id) throws SQLException {
 		String sql = "SELECT " + COLS + " FROM supplier WHERE id=?";
 		try (Connection con = DBUtil.getConnection();

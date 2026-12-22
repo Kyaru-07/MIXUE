@@ -92,20 +92,25 @@ public class StockDao {
 	}
 
 	public void insertLog(Connection conn, StockLog log) throws SQLException {
-		String sql = "INSERT INTO stock_log (store_id, material_id, change_qty, type, ref_id, operator_id, remark)"
-                + " VALUES (?, ?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO stock_log (store_id, material_id, change_qty, type, supplier_id, ref_id, operator_id, remark)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, log.getStoreId());
             ps.setInt(2, log.getMaterialId());
             ps.setBigDecimal(3, log.getChangeQty());
             ps.setString(4, log.getType());
-            if (log.getRefId() == null) {
+            if (log.getSupplierId() == null) {
                 ps.setNull(5, Types.INTEGER);
             } else {
-                ps.setInt(5, log.getRefId());
+                ps.setInt(5, log.getSupplierId());
             }
-            ps.setInt(6, log.getOperatorId());
-            ps.setString(7, log.getRemark());
+            if (log.getRefId() == null) {
+                ps.setNull(6, Types.INTEGER);
+            } else {
+                ps.setInt(6, log.getRefId());
+            }
+            ps.setInt(7, log.getOperatorId());
+            ps.setString(8, log.getRemark());
             ps.executeUpdate();
         }
 	}
@@ -115,12 +120,13 @@ public class StockDao {
 	}
 
 	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit, Integer filterStore) throws SQLException {
-		String sql = "SELECT l.id, l.store_id, l.material_id, l.change_qty, l.type, l.ref_id,"
+		String sql = "SELECT l.id, l.store_id, l.material_id, l.change_qty, l.type, l.supplier_id, l.ref_id,"
                 + " l.operator_id, l.remark, l.created_at,"
-                + " s.name AS store_name, m.name AS material_name"
+                + " s.name AS store_name, m.name AS material_name, sp.name AS supplier_name"
                 + " FROM stock_log l"
                 + " JOIN store s ON s.id = l.store_id"
                 + " JOIN material m ON m.id = l.material_id"
+                + " LEFT JOIN supplier sp ON sp.id = l.supplier_id"
                 + " WHERE 1 = 1" + scopeSql(scope)
                 + (filterStore != null && filterStore > 0 ? " AND l.store_id = ?" : "")
                 + " ORDER BY l.created_at DESC, l.id DESC"
@@ -184,6 +190,9 @@ public class StockDao {
         l.setMaterialId(rs.getInt("material_id"));
         l.setChangeQty(rs.getBigDecimal("change_qty"));
         l.setType(rs.getString("type"));
+        int sup = rs.getInt("supplier_id");
+        l.setSupplierId(rs.wasNull() ? null : sup);
+        l.setSupplierName(rs.getString("supplier_name"));
         int ref = rs.getInt("ref_id");
         l.setRefId(rs.wasNull() ? null : ref);
         l.setOperatorId(rs.getInt("operator_id"));

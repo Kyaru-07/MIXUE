@@ -9,13 +9,20 @@ public class StockLog {
 	private int materialId;
 	private BigDecimal changeQty;
 	private String type;
+	private Integer supplierId;
 	private Integer refId;
 	private int operatorId;
 	private String remark;
 	private LocalDateTime createdAt;
 	private String materialName;
     private String storeName;
-    
+    private String supplierName;
+
+    public String getSupplierName() { return supplierName; }
+    public void setSupplierName(String supplierName) { this.supplierName = supplierName; }
+    public Integer getSupplierId() { return supplierId; }
+    public void setSupplierId(Integer supplierId) { this.supplierId = supplierId; }
+
     public String getMaterialName() { return materialName; }
     public void setMaterialName(String materialName) { this.materialName = materialName; }
     public String getStoreName() { return storeName; }

@@ -14,6 +14,11 @@ public class SupplierService {
 		return dao.list(kw);
 	}
 
+	/** 入库下拉用：只返回启用中的供应商 */
+	public List<Supplier> listEnabled() throws SQLException {
+		return dao.listEnabled();
+	}
+
 	public Supplier findById(int id) throws SQLException {
 		return dao.findById(id);
 	}
@@ -41,10 +46,10 @@ public class SupplierService {
 			s.setStatus(1);
 		}
 		if (s.getName().isEmpty()) {
-			return "name|采购商名称不能为空";
+			return "name|供应商名称不能为空";
 		}
 		if (s.getName().length() > 50) {
-			return "name|采购商名称不能超过 50 个字符";
+			return "name|供应商名称不能超过 50 个字符";
 		}
 		if (s.getContact().length() > 30) {
 			return "contact|联系人不能超过 30 个字符";
@@ -65,7 +70,7 @@ public class SupplierService {
 			return "remark|备注不能超过 100 个字符";
 		}
 		if (dao.existsName(s.getName(), s.getId() > 0 ? s.getId() : null)) {
-			return "name|采购商名称已存在";
+			return "name|供应商名称已存在";
 		}
 		return null;
 	}

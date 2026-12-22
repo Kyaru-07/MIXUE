@@ -1,6 +1,8 @@
 -- 蜜雪冰城门店运营管理系统 建库脚本（MySQL 8.x）
 -- 密码规则：password = SHA256(salt + 明文)，16进制小写；所有种子账号明文均为 123456
 -- 首次部署直接执行：mysql -h <host> -u <user> -p < sql/mixue.sql
+-- 已有库升级到本版本（不想重建时）：
+--   ALTER TABLE stock_log ADD COLUMN supplier_id INT NULL COMMENT '入库时对应的供应商，仅 type=IN 时填写', ADD KEY idx_supplier (supplier_id);
 
 CREATE DATABASE IF NOT EXISTS mixue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE mixue;
@@ -83,14 +85,16 @@ CREATE TABLE stock_log (
   material_id INT NOT NULL,
   change_qty  DECIMAL(10,2) NOT NULL,
   type        ENUM('IN','OUT','ADJUST') NOT NULL,
+  supplier_id INT NULL COMMENT '入库时对应的供应商，仅 type=IN 时填写',
   ref_id      INT NULL,
   operator_id INT NOT NULL,
   remark      VARCHAR(100),
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_store_time (store_id, created_at)
+  KEY idx_store_time (store_id, created_at),
+  KEY idx_supplier (supplier_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============ 种子数据 ============
+-- 供应商档案：采购经理维护；入库时选择启用中的供应商
 CREATE TABLE supplier (
   id         INT PRIMARY KEY AUTO_INCREMENT,
   name       VARCHAR(50) NOT NULL UNIQUE,
@@ -103,6 +107,7 @@ CREATE TABLE supplier (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ============ 种子数据 ============
 INSERT INTO supplier (name, contact, phone, region, address, remark) VALUES
  ('华中糖业经销部','陈经理','027-66660001','华中一区','武汉市洪山区白沙洲市场 A12','糖浆、奶粉供应商'),
  ('茶语茶叶批发','李经理','027-66660002','华中一区','武汉市汉阳区茶叶市场 B3','茶叶、珍珠供应商');

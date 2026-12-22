@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>采购商管理 - 蜜雪冰城门店运营管理系统</title>
+<title>供应商管理 - 蜜雪冰城门店运营管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
@@ -13,13 +13,13 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="page page-wide">
     <div class="card">
-        <h1>采购商管理</h1>
-        <p class="sub">采购经理维护原料供应商档案；停用的采购商不再出现在入库选择中</p>
+        <h1>供应商管理</h1>
+        <p class="sub">采购经理维护原料供应商档案；停用的供应商不再出现在入库选择中</p>
 
         <form class="search" method="get" action="${ctx}/secure/supplierList">
             <input type="text" name="keyword" value="${keyword}" placeholder="按名称 / 联系人 / 电话搜索">
             <button class="btn" type="submit">查询</button>
-            <a class="btn btn-primary" href="${ctx}/secure/supplierEdit">新增采购商</a>
+            <a class="btn btn-primary" href="${ctx}/secure/supplierEdit">新增供应商</a>
         </form>
 
         <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
@@ -42,7 +42,7 @@
                     </tr>
                 </c:forEach>
                 <c:if test="${empty list}">
-                    <tr><td colspan="7" class="empty">暂无采购商</td></tr>
+                    <tr><td colspan="7" class="empty">暂无供应商</td></tr>
                 </c:if>
             </tbody>
         </table>
