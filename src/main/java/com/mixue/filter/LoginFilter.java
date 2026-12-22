@@ -34,7 +34,7 @@ public class LoginFilter implements Filter {
                 target = target + "?" + req.getQueryString();
             }
             String from = URLEncoder.encode(target, StandardCharsets.UTF_8);
-            resp.sendRedirect(req.getContextPath() + "/login.jsp?from=" + from);
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?error=illegal&from=" + from);
             return;
         }
         
