@@ -23,12 +23,15 @@ public class UserService {
 	private static final char[] HEX="0123456789abcdef".toCharArray();
 	
 	public static LoginResult login(String username,String password) {
-		if(username==null||username.isEmpty()||password==null||password.isEmpty()) {
-			return LoginResult.fail("username","请输入用户名和密码");
+		if(username==null||username.isEmpty()) {
+			return LoginResult.fail("username","请输入用户名");
 		}
-		
+		if(password==null||password.isEmpty()) {
+			return LoginResult.fail("password","请输入密码");
+		}
+
 		ensureBoss();
-		
+
 		User user=UserDao.findByUsername(username);
 		if(user==null) {
 			return LoginResult.fail("username","用户名不存在");

@@ -31,8 +31,12 @@ public class LoginServlet extends HttpServlet {
 		String username=request.getParameter("username");
 		String password=request.getParameter("password");
 		
-		if(isBlank(username)||isBlank(password)) {
-			backToForm(request,response,LoginResult.fail("username","请输入用户名和密码"));
+		if(isBlank(username)) {
+			backToForm(request,response,LoginResult.fail("username","请输入用户名"));
+			return;
+		}
+		if(isBlank(password)) {
+			backToForm(request,response,LoginResult.fail("password","请输入密码"));
 			return;
 		}
 		
