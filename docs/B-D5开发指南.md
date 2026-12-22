@@ -455,7 +455,7 @@ public class ReportServlet extends HttpServlet {
 <html>
 <head>
 <meta charset="UTF-8">
-<title>日报 - 蜜雪冰城门店运营管理系统</title>
+<title>日报 - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>

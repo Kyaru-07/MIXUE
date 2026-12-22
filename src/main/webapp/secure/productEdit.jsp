@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${empty product.id?'新增商品':'编辑商品'} - 蜜雪冰城门店运营管理系统</title>
+<title>${empty product.id?'新增商品':'编辑商品'} - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>

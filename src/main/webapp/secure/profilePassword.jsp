@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>修改密码 - 蜜雪冰城门店运营管理系统</title>
+<title>修改密码 - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>

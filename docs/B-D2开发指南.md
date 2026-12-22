@@ -583,7 +583,7 @@ public class ProductServlet extends HttpServlet {
 <html>
 <head>
 <meta charset="UTF-8">
-<title>原料档案 - 蜜雪冰城门店运营管理系统</title>
+<title>原料档案 - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
@@ -674,7 +674,7 @@ EL 学习点：
 <html>
 <head>
 <meta charset="UTF-8">
-<title>商品档案 - 蜜雪冰城门店运营管理系统</title>
+<title>商品档案 - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
@@ -727,7 +727,7 @@ EL 学习点：
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${empty product.id?'新增商品':'编辑商品'} - 蜜雪冰城门店运营管理系统</title>
+<title>${empty product.id?'新增商品':'编辑商品'} - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>

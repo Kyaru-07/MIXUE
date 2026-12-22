@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>销售流水 - 蜜雪冰城门店运营管理系统</title>
+<title>销售流水 - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>

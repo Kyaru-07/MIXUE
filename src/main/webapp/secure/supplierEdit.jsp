@@ -5,7 +5,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${empty supplier.id||supplier.id==0?'新增供应商':'编辑供应商'} - 蜜雪冰城门店运营管理系统</title>
+<title>${empty supplier.id||supplier.id==0?'新增供应商':'编辑供应商'} - 蜜雪冰城企业管理系统</title>
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>

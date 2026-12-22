@@ -5,12 +5,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"> 
-<title>蜜雪冰城门店运营管理系统 - 登录</title>
+<title>蜜雪冰城企业管理系统 - 登录</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 <div class="card">
-	<h1>门店运营管理系统</h1>
+	<h1>蜜雪冰城企业管理系统</h1>
 	<p class="sub">请输入账号和密码</p>
 	
 	<div class="msg ok">${param.logout=='1'?'已安全退出登录':'' }</div>
