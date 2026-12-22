@@ -14,7 +14,6 @@ import com.mixue.service.MaterialService;
 import com.mixue.service.StockService;
 import com.mixue.service.StoreService;
 import com.mixue.service.SupplierService;
-import com.mixue.dao.StoreDao;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -63,7 +62,7 @@ public class StockServlet extends HttpServlet{
 					if (pickedRegion != null && !pickedRegion.isEmpty()) {
 						filterRegion = pickedRegion;
 					}
-					req.setAttribute("regions", StoreDao.listRegions(null));
+					req.setAttribute("regions", StoreService.listRegions());
 				}
 				if (scope == Scope.ALL || scope == Scope.REGION) {
 					int picked = parseInt(req.getParameter("store"));

@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="com.mixue.bean.Role,com.mixue.bean.User,com.mixue.bean.Store,com.mixue.service.StoreService" %>
+<%@ page import="com.mixue.bean.Role,com.mixue.bean.User" %>
 <%
     User me = (User) session.getAttribute("loginUser");
     Role meRole = me == null ? null : Role.of(me.getRole());
@@ -8,8 +8,9 @@
         if (meRole == Role.REGION) {
             meScope = me.getRegion() == null ? "" : me.getRegion();
         } else if (meRole == Role.STORE) {
-            Store meStore = me.getStoreId() == null ? null : StoreService.findById(me.getStoreId());
-            meScope = meStore == null ? "" : meStore.getName();
+            // 门店名由 AuthFilter 查好放进 request
+            String storeName = (String) request.getAttribute("loginStoreName");
+            meScope = storeName == null ? "" : storeName;
         }
     }
 %>
@@ -37,7 +38,7 @@
     </div>
 
     <div class="links">
-        <a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'?'/secure/dashboard.jsp':'/secure/home.jsp'}">返回首页</a>
+        <a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'?'/secure/dashboard':'/secure/home.jsp'}">返回首页</a>
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>

@@ -59,7 +59,7 @@ public class LoginServlet extends HttpServlet {
 			if(target==null) {
 				Role role=Role.of(user.getRole());
 				target=(role!=null&&role.isDashboardHome())
-						?"/secure/dashboard.jsp":"/secure/home.jsp";
+						?"/secure/dashboard":"/secure/home.jsp";
 			}
 		}
 		response.sendRedirect(request.getContextPath()+target);

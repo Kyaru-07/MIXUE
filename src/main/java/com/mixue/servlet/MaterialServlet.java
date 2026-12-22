@@ -3,15 +3,11 @@ package com.mixue.servlet;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.util.List;
 
-import com.mixue.bean.Role;
 import com.mixue.bean.Material;
+import com.mixue.bean.Role;
 import com.mixue.bean.User;
 import com.mixue.service.MaterialService;
-import com.mixue.bean.Scope;
-import com.mixue.service.StockService;
-import com.mixue.service.StoreService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -20,11 +16,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet("/secure/material/list")
+@WebServlet(urlPatterns = {"/secure/material/list", "/secure/material/edit"})
 public class MaterialServlet extends HttpServlet{
 	private static final long serialVersionUID = 1L;
 	private final MaterialService service = new MaterialService();
-	
+
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
 		User user = currentUser(req);
 		if (user == null) {
@@ -32,23 +28,33 @@ public class MaterialServlet extends HttpServlet{
 			return;
 		}
 		try {
-			List<Material> list = service.list();
-			req.setAttribute("list", list);
-			Material editing = null;
-			String id = req.getParameter("edit");
-			if(id != null && !id.isBlank() && canWrite(user)) {
-				editing = service.findById(Integer.parseInt(id));
+			if ("/secure/material/edit".equals(req.getServletPath())) {
+				if (!canWrite(user)) {
+					resp.sendRedirect(req.getContextPath() + "/secure/material/list");
+					return;
+				}
+				Material editing = null;
+				String id = req.getParameter("id");
+				if (id != null && !id.isBlank()) {
+					try {
+						editing = service.findById(Integer.parseInt(id.trim()));
+					} catch (NumberFormatException ignored) {
+					}
+				}
+				req.setAttribute("editing", editing);
+				req.getRequestDispatcher("/secure/materialEdit.jsp").forward(req, resp);
+				return;
 			}
-			req.setAttribute("editing", editing);
+			req.setAttribute("list", service.list());
 			req.getRequestDispatcher("/secure/materialList.jsp").forward(req, resp);
-		}catch (SQLException e) {
+		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
 	}
-	
+
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
 		User user = currentUser(req);
-		if(user == null) {
+		if (user == null) {
 			resp.sendRedirect(req.getContextPath() + "/login.jsp");
 			return;
 		}
@@ -58,8 +64,11 @@ public class MaterialServlet extends HttpServlet{
 		}
 		Material m = new Material();
 		String id = req.getParameter("id");
-		if(id != null && !id.isBlank()) {
-			m.setId(Integer.parseInt(id));
+		if (id != null && !id.isBlank()) {
+			try {
+				m.setId(Integer.parseInt(id.trim()));
+			} catch (NumberFormatException ignored) {
+			}
 		}
 		m.setName(trim(req.getParameter("name")));
 		m.setUnit(trim(req.getParameter("unit")));
@@ -68,43 +77,42 @@ public class MaterialServlet extends HttpServlet{
 		m.setStatus("1".equals(req.getParameter("status")) ? 1 : 0);
 		try {
 			String err = service.save(m);
-			if(err != null) {
+			if (err != null) {
 				String[] parts = err.split("\\|", 2);
 				req.setAttribute("errorField", parts.length > 1 ? parts[0] : null);
 				req.setAttribute("message", parts.length > 1 ? parts[1] : err);
 				req.setAttribute("editing", m);
-				req.setAttribute("list", service.list());
-				req.getRequestDispatcher("/secure/materialList.jsp").forward(req, resp);
+				req.getRequestDispatcher("/secure/materialEdit.jsp").forward(req, resp);
 				return;
 			}
 			resp.sendRedirect(req.getContextPath() + "/secure/material/list?ok=1");
-		}catch (SQLException e) {
-            throw new ServletException(e);
-        }
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
 	}
-	
+
 	private User currentUser(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        return session == null ? null : (User) session.getAttribute("loginUser");
-    }
+		HttpSession session = req.getSession(false);
+		return session == null ? null : (User) session.getAttribute("loginUser");
+	}
 
-    private static String trim(String s) {
-        return s == null ? null : s.trim();
-    }
+	private static String trim(String s) {
+		return s == null ? null : s.trim();
+	}
 
-    private static BigDecimal parseDecimal(String s) {
-        if (s == null || s.isBlank()) {
-            return null;
-        }
-        try {
-            return new BigDecimal(s.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-    
-    private static boolean canWrite(User user) {
-        Role role = Role.of(user.getRole());
-        return role == Role.BOSS || role == Role.PURCHASE;
-    }
+	private static BigDecimal parseDecimal(String s) {
+		if (s == null || s.isBlank()) {
+			return null;
+		}
+		try {
+			return new BigDecimal(s.trim());
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	private static boolean canWrite(User user) {
+		Role role = Role.of(user.getRole());
+		return role == Role.BOSS || role == Role.PURCHASE;
+	}
 }

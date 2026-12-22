@@ -4,7 +4,7 @@
     User me = (User) session.getAttribute("loginUser");
     Role myRole = me == null ? null : Role.of(me.getRole());
     if (myRole != null && myRole.isDashboardHome()) {
-        response.sendRedirect(request.getContextPath() + "/secure/dashboard.jsp");
+        response.sendRedirect(request.getContextPath() + "/secure/dashboard");
         return;
     }
     List<MenuItem> items = MenuItem.forRole(myRole);

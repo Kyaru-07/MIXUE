@@ -22,7 +22,52 @@ public class PasswordServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        if ("check".equals(request.getParameter("action"))) {
+            checkAjax(request, response);
+            return;
+        }
         request.getRequestDispatcher("/secure/password.jsp").forward(request, response);
+    }
+
+    /** 失焦 AJAX 校验：逐个字段返回 "ok" 或错误提示 */
+    private void checkAjax(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        response.setContentType("text/plain; charset=UTF-8");
+        HttpSession session = request.getSession(false);
+        User user = (session == null) ? null
+                : (User) session.getAttribute(LoginFilter.LOGIN_USER);
+        if (user == null) {
+            response.getWriter().write("登录已失效，请重新登录");
+            return;
+        }
+        boolean mustChange = user.getMustChangePwd() == 1;
+        String field = request.getParameter("field");
+        String oldPassword = request.getParameter("oldPassword");
+        String newPassword = request.getParameter("newPassword");
+        String confirmPassword = request.getParameter("confirmPassword");
+        String error = null;
+        if ("oldPassword".equals(field)) {
+            if (!mustChange) {
+                if (oldPassword == null || oldPassword.isEmpty()) {
+                    error = "请输入原密码";
+                } else if (!UserService.checkOldPassword(user, oldPassword)) {
+                    error = "原密码不正确";
+                }
+            }
+        } else if ("newPassword".equals(field)) {
+            if (newPassword == null || newPassword.isEmpty()) {
+                error = "请输入新密码";
+            } else {
+                error = Validate.checkPassword(newPassword);
+            }
+        } else if ("confirmPassword".equals(field)) {
+            if (confirmPassword == null || confirmPassword.isEmpty()) {
+                error = "请再次输入密码";
+            } else if (!confirmPassword.equals(newPassword)) {
+                error = "两次输入的新密码不一致";
+            }
+        }
+        response.getWriter().write(error == null ? "ok" : error);
     }
 
     @Override

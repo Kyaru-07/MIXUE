@@ -48,6 +48,7 @@
                 <td><%= u.getStatus() == 1 ? "在职" : "已离职" %></td>
                 <td><%= u.getLeaveTime() == null ? "—" : u.getLeaveTime().toString().replace('T', ' ') %></td>
                 <td class="ops"><a href="${pageContext.request.contextPath}/secure/employeeEdit?id=<%= u.getId() %>">编辑</a>
+                    <a href="${pageContext.request.contextPath}/secure/employeeLeaveRecords?id=<%= u.getId() %>">离职记录</a>
 <% if (u.getStatus() == 1) { %>
                     <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit">
                         <input type="hidden" name="action" value="leave">
@@ -68,7 +69,7 @@
     }
 %>
         </table>
-        <div class="links"><a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'?'/secure/dashboard.jsp':'/secure/home.jsp'}">返回首页</a></div>
+        <div class="links"><a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'?'/secure/dashboard':'/secure/home.jsp'}">返回首页</a></div>
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>

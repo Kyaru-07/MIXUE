@@ -66,7 +66,7 @@
                 <span class="hint<%= "status".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="statusHint"><%= "status".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
             <div class="row">
-                <span class="hint" style="margin-left:96px">离职（停用）会保留数据并记录离职时间；复职后离职时间清空。</span>
+                <span class="hint" style="margin-left:96px">离职（停用）会保留数据、记录离职时间并写入一条离职记录；复职只清空当前离职时间，历史离职记录仍保留。</span>
             </div>
 <% if (!isNew && e.getLeaveTime() != null) { %>
             <div class="row"><label>离职时间</label>

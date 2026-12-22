@@ -9,6 +9,8 @@
 <title>修改密码</title>
 </head>
 <body>
+<%@ include file="/common/header.jspf" %>
+<%@ include file="/common/nav.jspf" %>
 <%
 	com.mixue.bean.User loginUser = (com.mixue.bean.User) session.getAttribute("loginUser");
 	boolean mustChange = loginUser != null && loginUser.getMustChangePwd() == 1;
@@ -55,6 +57,7 @@
 	</div>
 </div>
 <script type="text/javascript" src="${pageContext.request.contextPath}/js/validate.js"></script>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/passwordCheck.js"></script>
 <%@ include file="/common/footer.jspf" %>
 </body>
 </html>

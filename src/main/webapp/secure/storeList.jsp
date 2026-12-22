@@ -47,7 +47,7 @@
 %>
         </table>
         <div class="links"><a href="${pageContext.request.contextPath}${sessionScope.loginUser.role=='BOSS'
-        	?'/secure/dashboard.jsp':'/secure/home.jsp'}">返回首页</a></div>
+        	?'/secure/dashboard':'/secure/home.jsp'}">返回首页</a></div>
     </div>
 </div>
 <%@ include file="/common/footer.jspf" %>

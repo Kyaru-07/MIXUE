@@ -17,7 +17,10 @@
     <p class="sub">原料名称、单位、单价与库存预警线</p>
 
     <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
-    <div class="msg error">${not empty message and empty errorField ? message : ''}</div>
+
+    <div class="search">
+        <a class="btn" href="${ctx}/secure/material/edit">新增原料</a>
+    </div>
 
     <table class="table-users">
         <thead>
@@ -32,7 +35,7 @@
                     <td>${m.unitPrice}</td>
                     <td>${m.warnQty}</td>
                     <td>${m.enabled?'启用':'停用'}</td>
-                    <td class="ops"><a href="${ctx}/secure/material/list?edit=${m.id}">编辑</a></td>
+                    <td class="ops"><a href="${ctx}/secure/material/edit?id=${m.id}">编辑</a></td>
                 </tr>
             </c:forEach>
             <c:if test="${empty list}">
@@ -40,40 +43,6 @@
             </c:if>
         </tbody>
     </table>
-
-    <h2 style="margin-top:24px">${empty editing ? '新增原料' : '编辑原料'}</h2>
-    <form method="post" action="${ctx}/secure/material/list">
-        <input type="hidden" name="id" value="${editing.id}">
-        <div class="row">
-            <label for="name">名称</label>
-            <input id="name" name="name" value="${editing.name}">
-            <span class="hint ${errorField=='name'?'error':''}">${errorField=='name'?message:''}</span>
-        </div>
-        <div class="row">
-            <label for="unit">单位</label>
-            <input id="unit" name="unit" value="${editing.unit}" placeholder="kg / L / 个">
-            <span class="hint ${errorField=='unit'?'error':''}">${errorField=='unit'?message:''}</span>
-        </div>
-        <div class="row">
-            <label for="unitPrice">单价</label>
-            <input id="unitPrice" name="unitPrice" value="${editing.unitPrice}">
-            <span class="hint ${errorField=='unitPrice'?'error':''}">${errorField=='unitPrice'?message:''}</span>
-        </div>
-        <div class="row">
-            <label for="warnQty">预警线</label>
-            <input id="warnQty" name="warnQty" value="${editing.warnQty}">
-            <span class="hint ${errorField=='warnQty'?'error':''}">${errorField=='warnQty'?message:''}</span>
-        </div>
-        <div class="row">
-            <label for="status">状态</label>
-            <input id="status" name="status" type="checkbox" value="1" ${empty editing or editing.status==1?'checked':''}>
-            <span class="hint">勾选为启用</span>
-        </div>
-        <div class="actions">
-            <button class="btn" type="submit">保存</button>
-            <a class="btn btn-secondary" href="${ctx}/secure/material/list">取消</a>
-        </div>
-    </form>
 </div>
 <%@ include file="/common/footer.jspf" %>
 </body>

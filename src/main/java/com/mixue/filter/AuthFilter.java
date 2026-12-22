@@ -6,8 +6,10 @@ import java.util.Map;
 
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
+import com.mixue.bean.Store;
 import com.mixue.bean.User;
 import com.mixue.dao.UserDao;
+import com.mixue.service.StoreService;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -23,6 +25,7 @@ public class AuthFilter implements Filter{
 	
 	 static {
 	        // 首页（老板数据概览）
+	        RULES.put("/secure/dashboard", Perm.DASHBOARD_VIEW);
 	        RULES.put("/secure/dashboard.jsp", Perm.DASHBOARD_VIEW);
 	        // 门店
 	        RULES.put("/secure/storeList",  Perm.STORE_EDIT);
@@ -30,8 +33,10 @@ public class AuthFilter implements Filter{
 	        // 员工
 	        RULES.put("/secure/employeeList", Perm.EMP_EDIT);
 	        RULES.put("/secure/employeeEdit", Perm.EMP_EDIT);
+	        RULES.put("/secure/employeeLeaveRecords", Perm.EMP_EDIT);
 	        // 原料/库存
 	        RULES.put("/secure/material/list", Perm.MATERIAL_VIEW);
+	        RULES.put("/secure/material/edit", Perm.MATERIAL_VIEW);
 	        RULES.put("/secure/stockList",    Perm.STOCK_VIEW);
 	        RULES.put("/secure/stockIn",      Perm.STOCK_IN);
 	        RULES.put("/secure/stockAdjust",  Perm.STOCK_ADJUST);
@@ -73,6 +78,12 @@ public class AuthFilter implements Filter{
 		 }
 		 user=fresh;
 		 session.setAttribute(LoginFilter.LOGIN_USER, fresh);
+
+		 // 顶部栏/个人信息要显示门店名：由过滤器统一查好放进 request，视图不再调 Service
+		 if (user.getStoreId() != null) {
+			 Store store = StoreService.findById(user.getStoreId());
+			 request.setAttribute("loginStoreName", store == null ? "" : store.getName());
+		 }
 		 
 		 // 已登录但账号被停用 → 立即踢下线
 		 if(user.getStatus()==0) {

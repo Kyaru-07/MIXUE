@@ -19,7 +19,7 @@
         <p class="sub">密码规则：至少 8 位，含 2 个字母（1 个大写、1 个小写）和 2 个数字</p>
         <div class="msg ok">${requestScope.ok}</div>
         <div class="msg error">${empty requestScope.errorField?requestScope.error:''}</div>
-        <form method="post" action="${pageContext.request.contextPath}/secure/profile">
+        <form id="passwordForm" method="post" action="${pageContext.request.contextPath}/secure/profile">
             <input type="hidden" name="action" value="password">
 <% if (me == null || me.getMustChangePwd() != 1) { %>
             <div class="row">
@@ -45,6 +45,7 @@
         </form>
     </div>
 </div>
+<script type="text/javascript" src="${pageContext.request.contextPath}/js/passwordCheck.js"></script>
 <%@ include file="/common/footer.jspf" %>
 </body>
 </html>

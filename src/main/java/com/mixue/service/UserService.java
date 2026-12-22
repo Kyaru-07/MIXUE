@@ -2,13 +2,19 @@ package com.mixue.service;
 
 
 import java.security.SecureRandom;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mixue.bean.LeaveRecord;
 import com.mixue.bean.Perm;
 import com.mixue.bean.Role;
 import com.mixue.bean.Store;
 import com.mixue.bean.User;
+import com.mixue.dao.DBUtil;
+import com.mixue.dao.LeaveRecordDao;
 import com.mixue.dao.StoreDao;
 import com.mixue.dao.UserDao;
 import com.mixue.util.HashUtil;
@@ -59,7 +65,7 @@ public class UserService {
 	}
 	
 	public static String changePassword(User user,String oldPassword,String newPassword,boolean skipOld) {
-		if(!skipOld&&!HashUtil.sha256(user.getSalt()+oldPassword).equals(user.getPassword())) {
+		if(!skipOld&&!checkOldPassword(user,oldPassword)) {
 			return "原密码不正确";
 		}
 		String salt=newSalt();
@@ -73,6 +79,22 @@ public class UserService {
 		return null;
 	}
 	
+	/** 校验原密码：SHA-256(salt + 明文) 与库里哈希比较 */
+	public static boolean checkOldPassword(User user,String oldPassword) {
+		return user!=null && oldPassword!=null
+				&& HashUtil.sha256(user.getSalt()+oldPassword).equals(user.getPassword());
+	}
+
+	/** 用户名查重（AJAX / 表单保存共用） */
+	public static boolean usernameExists(String username,Integer excludeId) {
+		return UserDao.existsUsername(username, excludeId);
+	}
+
+	/** 已有区域经理的区域名列表（门店编辑页下拉用） */
+	public static List<String> regionNames() {
+		return UserDao.regionNames();
+	}
+
 	public static String newSalt() {
 	    byte[] b = new byte[8];
 	    RND.nextBytes(b);
@@ -209,25 +231,53 @@ public class UserService {
 			form.setSalt(salt);
 			form.setPassword(HashUtil.sha256(salt + INIT_PWD));
 			form.setMustChangePwd(1);
-			if (form.getStatus() != 0) {
-				form.setStatus(1);
-			}
-			form.setLeaveTime(form.getStatus() == 0 ? java.time.LocalDateTime.now() : null);
+			// 新员工一律在职，不能直接新增一个已离职的员工
+			form.setStatus(1);
+			form.setLeaveTime(null);
 			return UserDao.insert(form) == 1 ? null : "新增员工失败，请重试";
 		}
 		form.setUsername(old.getUsername());
 		if (form.getStatus() != 0) {
 			form.setStatus(1);
 		}
+		boolean leaving = old.getStatus() == 1 && form.getStatus() == 0;
+		boolean back = old.getStatus() == 0 && form.getStatus() == 1;
 		// 状态 1→0 记离职时间；0→1 复职清空
 		if (form.getStatus() == 0) {
-			form.setLeaveTime(old.getStatus() == 0 ? old.getLeaveTime() : java.time.LocalDateTime.now());
+			form.setLeaveTime(old.getStatus() == 0 ? old.getLeaveTime() : LocalDateTime.now());
 		} else {
 			form.setLeaveTime(null);
 		}
-		return UserDao.update(form) == 1 ? null : "修改员工失败，请重试";
+		if (!leaving && !back) {
+			return UserDao.update(form) == 1 ? null : "修改员工失败，请重试";
+		}
+		// 状态发生变化（离职或复职）时，更新账号状态和写离职记录必须在同一事务里
+		try (Connection con = DBUtil.getConnection()) {
+			con.setAutoCommit(false);
+			try {
+				int n = UserDao.update(con, form);
+				if (n == 1 && leaving) {
+					LeaveRecordDao.insert(con, buildLeaveRecord(old, operator, form.getLeaveTime(), "编辑员工时办理离职"));
+				}
+				if (n == 1 && back) {
+					LeaveRecordDao.closeOpen(con, form.getId(), LocalDateTime.now());
+				}
+				if (n != 1) {
+					con.rollback();
+					return "修改员工失败，请重试";
+				}
+				con.commit();
+				return null;
+			} catch (SQLException e) {
+				con.rollback();
+				throw e;
+			}
+		} catch (SQLException e) {
+			throw new RuntimeException("修改员工失败", e);
+		}
 	}
-	
+
+	/** 重置密码为初始密码 */
 	public static String resetPassword(User operator, int id) {
 		User target = UserDao.findById(id);
 		if (target == null) {
@@ -240,8 +290,28 @@ public class UserService {
 		String hash = HashUtil.sha256(salt + INIT_PWD);
 		return UserDao.resetPassword(id, hash, salt) == 1 ? null : "重置密码失败，请重试";
 	}
-	
-	/** 办理离职：停用账号（status=0）并记录离职时间，不删除数据 */
+
+	/** 查询某个员工的全部离职记录（只给有员工管理权限且在其管理范围内的人看） */
+	public static List<LeaveRecord> leaveRecords(User operator, int id) {
+		return checkManage(operator, id) == null ? LeaveRecordDao.listByUser(id) : List.of();
+	}
+
+	private static LeaveRecord buildLeaveRecord(User target, User operator, LocalDateTime leaveTime, String remark) {
+		LeaveRecord r = new LeaveRecord();
+		r.setUserId(target.getId());
+		r.setUsername(target.getUsername());
+		r.setRealName(target.getRealName());
+		r.setRole(target.getRole());
+		r.setStoreId(target.getStoreId());
+		r.setRegion(target.getRegion());
+		r.setLeaveTime(leaveTime);
+		r.setOperatorId(operator == null ? null : operator.getId());
+		r.setOperatorName(operator == null ? null : operator.getRealName());
+		r.setRemark(remark);
+		return r;
+	}
+
+	/** 办理离职：停用账号（status=0）、记录离职时间，并写入一条离职记录，全部在同一事务里 */
 	public static String leave(User operator, int id) {
 		if (operator != null && operator.getId() == id) {
 			return "不能给自己办理离职";
@@ -258,10 +328,28 @@ public class UserService {
 				&& UserDao.countActiveRegionManagers(target.getRegion(), target.getId()) == 0) {
 			return "该区域只剩最后一名区域经理，请先聘用一个新的区域经理";
 		}
-		return UserDao.updateStatus(id, 0, java.time.LocalDateTime.now()) == 1 ? null : "办理离职失败，请重试";
+		LocalDateTime now = LocalDateTime.now();
+		try (Connection con = DBUtil.getConnection()) {
+			con.setAutoCommit(false);
+			try {
+				int n = UserDao.updateStatus(con, id, 0, now);
+				if (n != 1) {
+					con.rollback();
+					return "办理离职失败，请重试";
+				}
+				LeaveRecordDao.insert(con, buildLeaveRecord(target, operator, now, null));
+				con.commit();
+				return null;
+			} catch (SQLException e) {
+				con.rollback();
+				throw e;
+			}
+		} catch (SQLException e) {
+			throw new RuntimeException("办理离职失败", e);
+		}
 	}
 
-	/** 复职：恢复在职（status=1）并清空离职时间 */
+	/** 复职：恢复在职（status=1）、清空当前离职时间，只给历史记录回填复职时间，不删除记录 */
 	public static String reinstate(User operator, int id) {
 		String check = checkManage(operator, id);
 		if (check != null) {
@@ -271,7 +359,25 @@ public class UserService {
 		if (target.getStatus() == 1) {
 			return "该员工在职，无需复职";
 		}
-		return UserDao.updateStatus(id, 1, null) == 1 ? null : "办理复职失败，请重试";
+		LocalDateTime now = LocalDateTime.now();
+		try (Connection con = DBUtil.getConnection()) {
+			con.setAutoCommit(false);
+			try {
+				int n = UserDao.updateStatus(con, id, 1, null);
+				if (n != 1) {
+					con.rollback();
+					return "办理复职失败，请重试";
+				}
+				LeaveRecordDao.closeOpen(con, id, now);
+				con.commit();
+				return null;
+			} catch (SQLException e) {
+				con.rollback();
+				throw e;
+			}
+		} catch (SQLException e) {
+			throw new RuntimeException("办理复职失败", e);
+		}
 	}
 
 	private static String checkManage(User operator, int id) {

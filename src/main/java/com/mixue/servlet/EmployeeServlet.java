@@ -8,7 +8,6 @@ import java.util.List;
 import com.mixue.bean.Role;
 import com.mixue.bean.Store;
 import com.mixue.bean.User;
-import com.mixue.dao.UserDao;
 import com.mixue.filter.LoginFilter;
 import com.mixue.service.StoreService;
 import com.mixue.service.UserService;
@@ -19,7 +18,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@WebServlet(urlPatterns= {"/secure/employeeList","/secure/employeeEdit","/secure/checkUsername"})
+@WebServlet(urlPatterns= {"/secure/employeeList","/secure/employeeEdit","/secure/checkUsername","/secure/employeeLeaveRecords"})
 public class EmployeeServlet extends HttpServlet {
 	private static final long serialVersionUID=1L;
 	
@@ -43,8 +42,28 @@ public class EmployeeServlet extends HttpServlet {
                 resp.getWriter().write("ok");
                 return;
             }
-            boolean exists = UserDao.existsUsername(username.trim(), excludeId);
+            boolean exists = UserService.usernameExists(username.trim(), excludeId);
             resp.getWriter().write(exists ? "该用户名已被注册" : "ok");
+            return;
+        }
+        if ("/secure/employeeLeaveRecords".equals(req.getServletPath())) {
+            String id = req.getParameter("id");
+            int uid = 0;
+            if (id != null && !id.trim().isEmpty()) {
+                try {
+                    uid = Integer.parseInt(id.trim());
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            User target = uid > 0 ? UserService.get(operator, uid) : null;
+            if (target == null) {
+                resp.sendRedirect(req.getContextPath() + "/secure/employeeList");
+                return;
+            }
+            req.setAttribute("employee", target);
+            req.setAttribute("records", UserService.leaveRecords(operator, uid));
+            req.setAttribute("storeNames", StoreService.storeNames());
+            req.getRequestDispatcher("/secure/employeeLeaveRecords.jsp").forward(req, resp);
             return;
         }
         if ("/secure/employeeList".equals(req.getServletPath())) {

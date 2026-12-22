@@ -190,9 +190,17 @@ public class UserDao {
 	}
 	
 	public static int update(User u) {
+		try (Connection con = DBUtil.getConnection()) {
+			return update(con, u);
+		} catch (SQLException e) {
+			throw new RuntimeException("修改员工失败", e);
+		}
+	}
+
+	/** 带连接的更新，供 Service 层事务使用 */
+	public static int update(Connection con, User u) throws SQLException {
 		String sql = "update sys_user set real_name=?,phone=?,role=?,store_id=?,region=?,status=?,leave_time=? where id=?";
-		try (Connection con = DBUtil.getConnection();
-			 PreparedStatement ps = con.prepareStatement(sql)) {
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
 			ps.setString(1, u.getRealName());
 			ps.setString(2, u.getPhone());
 			ps.setString(3, u.getRole());
@@ -210,16 +218,23 @@ public class UserDao {
 			}
 			ps.setInt(8, u.getId());
 			return ps.executeUpdate();
-		} catch (SQLException e) {
-			throw new RuntimeException("修改员工失败", e);
 		}
 	}
 
 	/** 办理离职（status=0 + 记录离职时间）或复职（status=1 + 清空离职时间） */
 	public static int updateStatus(int id, int status, java.time.LocalDateTime leaveTime) {
+		try (Connection con = DBUtil.getConnection()) {
+			return updateStatus(con, id, status, leaveTime);
+		} catch (SQLException e) {
+			throw new RuntimeException("修改员工状态失败", e);
+		}
+	}
+
+	/** 带连接的状态更新，供 Service 层事务使用 */
+	public static int updateStatus(Connection con, int id, int status, java.time.LocalDateTime leaveTime)
+			throws SQLException {
 		String sql = "update sys_user set status=?,leave_time=? where id=?";
-		try (Connection con = DBUtil.getConnection();
-			 PreparedStatement ps = con.prepareStatement(sql)) {
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
 			ps.setInt(1, status);
 			if (leaveTime == null) {
 				ps.setNull(2, Types.TIMESTAMP);
@@ -228,8 +243,6 @@ public class UserDao {
 			}
 			ps.setInt(3, id);
 			return ps.executeUpdate();
-		} catch (SQLException e) {
-			throw new RuntimeException("修改员工状态失败", e);
 		}
 	}
 	

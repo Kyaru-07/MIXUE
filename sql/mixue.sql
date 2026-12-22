@@ -39,11 +39,27 @@ CREATE TABLE sys_user (
   store_id        INT NULL,
   region          VARCHAR(30) NULL,
   status          TINYINT NOT NULL DEFAULT 1,
-  leave_time      DATETIME NULL COMMENT '离职时间（status=0 时记录）',
+  leave_time      DATETIME NULL COMMENT '当前离职时间（status=0 时记录，复职后清空）',
   must_change_pwd TINYINT NOT NULL DEFAULT 0,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_store (store_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE user_leave_record (
+  id             INT PRIMARY KEY AUTO_INCREMENT,
+  user_id        INT NOT NULL,
+  username       VARCHAR(30) NOT NULL COMMENT '离职时的用户名快照',
+  real_name      VARCHAR(30) NOT NULL COMMENT '离职时的姓名快照',
+  role           VARCHAR(20) NOT NULL,
+  store_id       INT NULL,
+  region         VARCHAR(30) NULL,
+  leave_time     DATETIME NOT NULL COMMENT '离职时间',
+  reinstate_time DATETIME NULL COMMENT '复职时间，NULL 表示至今未复职',
+  operator_id    INT NULL COMMENT '经办人 id',
+  operator_name  VARCHAR(30) NULL COMMENT '经办人姓名快照',
+  remark         VARCHAR(100) NULL,
+  KEY idx_user (user_id, leave_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='员工离职/复职记录';
 
 CREATE TABLE material (
   id         INT PRIMARY KEY AUTO_INCREMENT,

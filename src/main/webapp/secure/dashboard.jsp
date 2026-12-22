@@ -1,8 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List,java.util.Collections,java.math.BigDecimal,java.sql.SQLException,
-                 com.mixue.bean.Role,com.mixue.bean.User,com.mixue.bean.Scope,com.mixue.bean.Kpi,
+<%@ page import="java.util.List,java.util.Collections,java.math.BigDecimal,
+                 com.mixue.bean.Role,com.mixue.bean.User,com.mixue.bean.Kpi,
                  com.mixue.bean.StoreRank,com.mixue.bean.StockWarn,
-                 com.mixue.service.ReportService,com.mixue.util.MenuItem" %>
+                 com.mixue.util.MenuItem" %>
 <%!
     private static String money(BigDecimal v) {
         return String.format("¥%,.2f", v == null ? BigDecimal.ZERO : v);
@@ -12,26 +12,27 @@
     }
 %>
 <%
-    User me = (User) session.getAttribute("loginUser");
-    Role myRole = me == null ? null : Role.of(me.getRole());
-    if (myRole == null || !myRole.isDashboardHome()) {
-        response.sendRedirect(request.getContextPath() + "/secure/home.jsp");
+    // 数据由 DashboardServlet 放进 request；直接访问 JSP 时跳回 Servlet
+    if (request.getAttribute("dashUser") == null) {
+        response.sendRedirect(request.getContextPath() + "/secure/dashboard");
         return;
     }
-    List<MenuItem> items = MenuItem.forRole(myRole);
-    Scope sc = Scope.of(myRole);
-
-    Kpi kpi = new Kpi();
-    List<StoreRank> ranks = Collections.emptyList();
-    List<StockWarn> warns = Collections.emptyList();
-    String loadError = null;
-    try {
-        kpi = ReportService.todaySummary(sc, me.getStoreId(), me.getRegion());
-        ranks = ReportService.storeRank(sc, me.getStoreId(), me.getRegion(), 5);
-        warns = ReportService.stockWarnings(sc, me.getStoreId(), me.getRegion());
-    } catch (SQLException e) {
-        loadError = "数据加载失败：" + e.getMessage();
+    User me = (User) request.getAttribute("dashUser");
+    Role myRole = (Role) request.getAttribute("dashRole");
+    List<MenuItem> items = (List<MenuItem>) request.getAttribute("menuItems");
+    Kpi kpi = (Kpi) request.getAttribute("kpi");
+    if (kpi == null) {
+        kpi = new Kpi();
     }
+    List<StoreRank> ranks = (List<StoreRank>) request.getAttribute("ranks");
+    if (ranks == null) {
+        ranks = Collections.emptyList();
+    }
+    List<StockWarn> warns = (List<StockWarn>) request.getAttribute("warns");
+    if (warns == null) {
+        warns = Collections.emptyList();
+    }
+    String loadError = (String) request.getAttribute("loadError");
 %>
 <!DOCTYPE html>
 <html>

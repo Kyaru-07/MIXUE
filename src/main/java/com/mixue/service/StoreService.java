@@ -122,6 +122,11 @@ public class StoreService {
     public static Store findById(int id) {
     	return StoreDao.findById(id);
     }
+
+    /** 全部门店所属区域名（库存查询的“区域”下拉） */
+    public static List<String> listRegions() {
+    	return StoreDao.listRegions(null);
+    }
     
     public static Map<Integer,String> storeNames(){
     	Map<Integer,String> m=new HashMap<>();

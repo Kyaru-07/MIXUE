@@ -1,4 +1,4 @@
-<%@ page pageEncoding="UTF-8" import="com.mixue.bean.Role,com.mixue.bean.User,com.mixue.bean.Store,com.mixue.service.StoreService" %>
+<%@ page pageEncoding="UTF-8" import="com.mixue.bean.Role,com.mixue.bean.User" %>
 <%
     User headerUser = (User) session.getAttribute("loginUser");
     Role headerRole = headerUser == null ? null : Role.of(headerUser.getRole());
@@ -7,9 +7,9 @@
         if (headerRole == Role.REGION) {
             headerScope = headerUser.getRegion() == null ? "" : headerUser.getRegion();
         } else if (headerRole == Role.STORE) {
-            Store headerStore = headerUser.getStoreId() == null ? null
-                    : StoreService.findById(headerUser.getStoreId());
-            headerScope = headerStore == null ? "" : headerStore.getName();
+            // 门店名由 AuthFilter 查好放进 request
+            String storeName = (String) request.getAttribute("loginStoreName");
+            headerScope = storeName == null ? "" : storeName;
         }
     }
 %>

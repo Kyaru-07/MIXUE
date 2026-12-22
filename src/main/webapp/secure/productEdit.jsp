@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="${ctx}/css/style.css">
 </head>
 <body>
+<%@ include file="/common/header.jspf" %>
+<%@ include file="/common/nav.jspf" %>
 <div class="card">
     <h1>${empty product.id?'新增商品':'编辑商品'}</h1>
     <p class="sub">修改后点击保存返回商品列表</p>

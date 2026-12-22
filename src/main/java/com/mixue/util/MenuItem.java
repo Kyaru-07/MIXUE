@@ -30,7 +30,7 @@ public class MenuItem {
 	}
 	
 	  private static final List<MenuItem> ALL = List.of(
-	            new MenuItem("首页", "/secure/dashboard.jsp", Perm.DASHBOARD_VIEW),
+	            new MenuItem("首页", "/secure/dashboard", Perm.DASHBOARD_VIEW),
 	            new MenuItem("门店维护", "/secure/storeList", Perm.STORE_EDIT),
 	            new MenuItem("员工管理", "/secure/employeeList", Perm.EMP_EDIT),
 	            new MenuItem("原料管理", "/secure/material/list", Perm.MATERIAL_VIEW),
