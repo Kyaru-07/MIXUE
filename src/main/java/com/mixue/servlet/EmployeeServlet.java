@@ -90,13 +90,22 @@ public class EmployeeServlet extends HttpServlet {
                 uid = 0;
             }
         }
-        if ("delete".equals(req.getParameter("action"))) {
-            String error = UserService.delete(operator, uid);
+        if ("leave".equals(req.getParameter("action"))) {
+            String error = UserService.leave(operator, uid);
             if (error != null) {
                 showList(req, resp, operator, error);
                 return;
             }
             resp.sendRedirect(req.getContextPath() + "/secure/employeeList?msg=2");
+            return;
+        }
+        if ("reinstate".equals(req.getParameter("action"))) {
+            String error = UserService.reinstate(operator, uid);
+            if (error != null) {
+                showList(req, resp, operator, error);
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/secure/employeeList?msg=3");
             return;
         }
         if ("reset".equals(req.getParameter("action"))) {

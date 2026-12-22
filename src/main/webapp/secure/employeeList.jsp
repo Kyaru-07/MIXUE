@@ -14,7 +14,7 @@
     <div class="card">
         <h1>员工管理</h1>
         <p class="sub">${sessionScope.loginUser.role == 'BOSS' ? '全部门店员工' : (sessionScope.loginUser.role == 'REGION' ? '仅显示本区域的店长' : '仅显示区域经理、采购经理和店长')}</p>
-        <div class="msg ok"><%= "1".equals(request.getParameter("msg")) ? "操作成功" : ("2".equals(request.getParameter("msg")) ? "删除成功" : "") %></div>
+        <div class="msg ok"><%= "1".equals(request.getParameter("msg")) ? "操作成功" : ("2".equals(request.getParameter("msg")) ? "离职成功" : ("3".equals(request.getParameter("msg")) ? "复职成功" : "")) %></div>
         <div class="msg error"><%= request.getAttribute("error") == null ? "" : request.getAttribute("error") %></div>
         <form class="search" method="get" action="${pageContext.request.contextPath}/secure/employeeList">
             <span>关键字</span>
@@ -23,13 +23,13 @@
             <a class="btn btn-secondary" href="${pageContext.request.contextPath}/secure/employeeEdit">新增员工</a>
         </form>
         <table class="table-users">
-            <tr><th>用户名</th><th>姓名</th><th>电话</th><th>角色</th><th>门店</th><th>状态</th><th>操作</th></tr>
+            <tr><th>用户名</th><th>姓名</th><th>电话</th><th>角色</th><th>门店</th><th>状态</th><th>离职时间</th><th>操作</th></tr>
 <%
     List<User> list = (List<User>) request.getAttribute("list");
     Map<Integer, String> storeNames = (Map<Integer, String>) request.getAttribute("storeNames");
     if (list == null || list.isEmpty()) {
 %>
-            <tr><td colspan="7" class="empty">暂无员工</td></tr>
+            <tr><td colspan="8" class="empty">暂无员工</td></tr>
 <%
     } else {
         for (User u : list) {
@@ -45,14 +45,24 @@
                 <td><%= u.getPhone() == null ? "" : u.getPhone() %></td>
                 <td><%= r == null ? u.getRole() : r.getLabel() %></td>
                 <td><%= "REGION".equals(u.getRole()) ? (u.getRegion() == null ? "" : u.getRegion()) : storeName %></td>
-                <td><%= u.getStatus() == 1 ? "在职" : "已停用" %></td>
+                <td><%= u.getStatus() == 1 ? "在职" : "已离职" %></td>
+                <td><%= u.getLeaveTime() == null ? "—" : u.getLeaveTime().toString().replace('T', ' ') %></td>
                 <td class="ops"><a href="${pageContext.request.contextPath}/secure/employeeEdit?id=<%= u.getId() %>">编辑</a>
+<% if (u.getStatus() == 1) { %>
                     <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit"
-                          onsubmit="return confirm('确定要开除「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」吗？该操作会直接从数据库删除，无法恢复。');">
-                        <input type="hidden" name="action" value="delete">
+                          onsubmit="return confirm('确定给「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」办理离职吗？账号将被停用，数据保留并记录离职时间。');">
+                        <input type="hidden" name="action" value="leave">
                         <input type="hidden" name="id" value="<%= u.getId() %>">
-                        <button type="submit" class="link-danger">开除</button>
+                        <button type="submit" class="link-danger">离职</button>
                     </form>
+<% } else { %>
+                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit"
+                          onsubmit="return confirm('确定给「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」办理复职吗？');">
+                        <input type="hidden" name="action" value="reinstate">
+                        <input type="hidden" name="id" value="<%= u.getId() %>">
+                        <button type="submit" class="link-danger">复职</button>
+                    </form>
+<% } %>
                 </td>
             </tr>
 <%

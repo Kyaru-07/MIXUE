@@ -127,7 +127,7 @@
                         <td>${g.createdAt}</td>
                         <td>${g.storeName}</td>
                         <td>${g.materialName}</td>
-                        <td>${g.type}</td>
+                        <td>${g.type=='IN'?'入库':(g.type=='OUT'?'出品扣料':'库存调整')}</td>
                         <td>${g.changeQty}</td>
                         <td>${g.type=='IN'?(empty g.supplierName?'-':g.supplierName):'-'} </td>
                         <td>${g.remark}</td>

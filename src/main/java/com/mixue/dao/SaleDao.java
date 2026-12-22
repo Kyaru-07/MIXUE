@@ -39,16 +39,23 @@ public class SaleDao {
         return rows;
 	}
 	
-	public void insert(Connection conn, Sale sale) throws SQLException {
+	public int insert(Connection conn, Sale sale) throws SQLException {
 		String sql = "INSERT INTO sale (store_id, product_id, qty, amount, staff_id) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, sale.getStoreId());
             ps.setInt(2, sale.getProductId());
             ps.setInt(3, sale.getQty());
             ps.setBigDecimal(4, sale.getAmount());
             ps.setInt(5, sale.getStaffId());
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    sale.setId(keys.getInt(1));
+                    return sale.getId();
+                }
+            }
         }
+        return 0;
 	}
 
 	private String scopeSql(Scope scope) {

@@ -61,10 +61,18 @@
             <div class="row"><label>状态</label>
                 <select name="status">
                     <option value="1" <%= e == null || e.getStatus() == 1 ? "selected" : "" %>>在职</option>
-                    <option value="0" <%= e != null && e.getStatus() == 0 ? "selected" : "" %>>已停用</option>
+                    <option value="0" <%= e != null && e.getStatus() == 0 ? "selected" : "" %>>离职（停用）</option>
                 </select>
                 <span class="hint<%= "status".equals(request.getAttribute("errorField")) ? " error" : "" %>" id="statusHint"><%= "status".equals(request.getAttribute("errorField")) ? request.getAttribute("error") : "" %></span>
             </div>
+            <div class="row">
+                <span class="hint" style="margin-left:96px">离职（停用）会保留数据并记录离职时间；复职后离职时间清空。</span>
+            </div>
+<% if (!isNew && e.getLeaveTime() != null) { %>
+            <div class="row"><label>离职时间</label>
+                <span><%= e.getLeaveTime().toString().replace('T', ' ') %></span>
+            </div>
+<% } %>
             <div class="actions">
                 <button class="btn" type="submit">保存</button>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/secure/employeeList">返回列表</a>

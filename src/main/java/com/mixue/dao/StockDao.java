@@ -95,6 +95,21 @@ public class StockDao {
         }
 	}
 
+	/**
+	 * 出品扣料：只有库存足够时才扣（条件更新，避免先查后减的并发问题）。
+	 * 返回 true 表示扣减成功；false 表示库存不足或该门店没有该原料库存。
+	 */
+	public boolean deduct(Connection conn, int storeId, int materialId, BigDecimal need) throws SQLException {
+		String sql = "UPDATE stock SET qty = qty - ? WHERE store_id = ? AND material_id = ? AND qty >= ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBigDecimal(1, need);
+            ps.setInt(2, storeId);
+            ps.setInt(3, materialId);
+            ps.setBigDecimal(4, need);
+            return ps.executeUpdate() == 1;
+        }
+	}
+
 	public void insertLog(Connection conn, StockLog log) throws SQLException {
 		String sql = "INSERT INTO stock_log (store_id, material_id, change_qty, type, supplier_id, ref_id, operator_id, remark)"
                 + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";

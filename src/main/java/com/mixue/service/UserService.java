@@ -41,7 +41,7 @@ public class UserService {
 			return LoginResult.fail("password","密码错误");
 		}
 		if(user.getStatus()==0) {
-			return LoginResult.fail("username","该账户已停用");
+			return LoginResult.fail("username","该账户已停用（已离职），请联系人事经理");
 		}
 		return LoginResult.ok(user);
 	}
@@ -210,11 +210,18 @@ public class UserService {
 			if (form.getStatus() != 0) {
 				form.setStatus(1);
 			}
+			form.setLeaveTime(form.getStatus() == 0 ? java.time.LocalDateTime.now() : null);
 			return UserDao.insert(form) == 1 ? null : "新增员工失败，请重试";
 		}
 		form.setUsername(old.getUsername());
 		if (form.getStatus() != 0) {
 			form.setStatus(1);
+		}
+		// 状态 1→0 记离职时间；0→1 复职清空
+		if (form.getStatus() == 0) {
+			form.setLeaveTime(old.getStatus() == 0 ? old.getLeaveTime() : java.time.LocalDateTime.now());
+		} else {
+			form.setLeaveTime(null);
 		}
 		return UserDao.update(form) == 1 ? null : "修改员工失败，请重试";
 	}
@@ -232,8 +239,41 @@ public class UserService {
 		return UserDao.resetPassword(id, hash, salt) == 1 ? null : "重置密码失败，请重试";
 	}
 	
-	/** 真正开除：从 sys_user 物理删除，不再是停用 */
-	public static String delete(User operator, int id) {
+	/** 办理离职：停用账号（status=0）并记录离职时间，不删除数据 */
+	public static String leave(User operator, int id) {
+		if (operator != null && operator.getId() == id) {
+			return "不能给自己办理离职";
+		}
+		String check = checkManage(operator, id);
+		if (check != null) {
+			return check;
+		}
+		User target = UserDao.findById(id);
+		if (target.getStatus() == 0) {
+			return "该员工已经离职";
+		}
+		if ("REGION".equals(target.getRole()) && target.getRegion() != null
+				&& (StoreDao.countByRegion(target.getRegion()) > 0
+						|| UserDao.countByRegion(target.getRegion(), target.getId()) > 0)) {
+			return "该区域下还有门店或在职员工，不能办理离职";
+		}
+		return UserDao.updateStatus(id, 0, java.time.LocalDateTime.now()) == 1 ? null : "办理离职失败，请重试";
+	}
+
+	/** 复职：恢复在职（status=1）并清空离职时间 */
+	public static String reinstate(User operator, int id) {
+		String check = checkManage(operator, id);
+		if (check != null) {
+			return check;
+		}
+		User target = UserDao.findById(id);
+		if (target.getStatus() == 1) {
+			return "该员工在职，无需复职";
+		}
+		return UserDao.updateStatus(id, 1, null) == 1 ? null : "办理复职失败，请重试";
+	}
+
+	private static String checkManage(User operator, int id) {
 		Role op = Role.of(operator == null ? null : operator.getRole());
 		if (op == null || !op.can(Perm.EMP_EDIT)) {
 			return "当前角色没有员工管理权限";
@@ -245,15 +285,7 @@ public class UserService {
 		if (!canManage(operator, target)) {
 			return "只能管理职责范围内的员工";
 		}
-		if (target.getId() == operator.getId()) {
-			return "不能删除自己";
-		}
-		if ("REGION".equals(target.getRole()) && target.getRegion() != null
-				&& (StoreDao.countByRegion(target.getRegion()) > 0
-						|| UserDao.countByRegion(target.getRegion(), target.getId()) > 0)) {
-			return "该区域下还有门店或在职员工，不能删除区域经理";
-		}
-		return UserDao.deleteById(id) == 1 ? null : "删除员工失败，请重试";
+		return null;
 	}
 	
 	/** 个人信息页：修改自己的用户名 */

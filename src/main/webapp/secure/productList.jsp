@@ -13,7 +13,7 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="card page-wide">
     <h1>商品档案</h1>
-    <p class="sub">商品只维护名称与售价，配方不在此维护</p>
+    <p class="sub">商品维护名称、售价与配方（配方决定出品时自动扣减的原料）</p>
 
     <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
 

@@ -17,6 +17,7 @@ public class User {
 	private Integer storeId;
 	private String region;
 	private int status;
+	private LocalDateTime leaveTime;
 	private int mustChangePwd;
 	private LocalDateTime createdAt;
 
@@ -98,6 +99,14 @@ public class User {
 
 	public void setStatus(int status) {
 		this.status = status;
+	}
+
+	public LocalDateTime getLeaveTime() {
+		return leaveTime;
+	}
+
+	public void setLeaveTime(LocalDateTime leaveTime) {
+		this.leaveTime = leaveTime;
 	}
 
 	public int getMustChangePwd() {

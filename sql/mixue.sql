@@ -7,6 +7,7 @@
 CREATE DATABASE IF NOT EXISTS mixue DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE mixue;
 
+DROP TABLE IF EXISTS recipe;
 DROP TABLE IF EXISTS supplier;
 DROP TABLE IF EXISTS stock_log;
 DROP TABLE IF EXISTS sale;
@@ -38,6 +39,7 @@ CREATE TABLE sys_user (
   store_id        INT NULL,
   region          VARCHAR(30) NULL,
   status          TINYINT NOT NULL DEFAULT 1,
+  leave_time      DATETIME NULL COMMENT '离职时间（status=0 时记录）',
   must_change_pwd TINYINT NOT NULL DEFAULT 0,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_store (store_id)
@@ -65,6 +67,16 @@ CREATE TABLE product (
   name   VARCHAR(50) NOT NULL UNIQUE,
   price  DECIMAL(10,2) NOT NULL,
   status TINYINT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 商品配方：1 份商品消耗多少原料（出品时按配方自动扣库存）
+CREATE TABLE recipe (
+  id           INT PRIMARY KEY AUTO_INCREMENT,
+  product_id   INT NOT NULL,
+  material_id  INT NOT NULL,
+  qty_per_unit DECIMAL(10,2) NOT NULL,
+  UNIQUE KEY uk_product_material (product_id, material_id),
+  KEY idx_material (material_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE sale (
@@ -141,3 +153,10 @@ INSERT INTO product (id, name, price) VALUES
  (2,'波霸奶茶',8.00),
  (3,'柠檬水',4.00),
  (4,'圣代',6.00);
+
+-- 配方：每份商品消耗的原料量
+INSERT INTO recipe (product_id, material_id, qty_per_unit) VALUES
+ (1,1,0.05),(1,2,0.01),(1,3,0.03),(1,4,0.02),(1,5,1.00),(1,6,1.00),  -- 珍珠奶茶
+ (2,1,0.08),(2,2,0.01),(2,3,0.03),(2,4,0.02),(2,5,1.00),(2,6,1.00),  -- 波霸奶茶
+ (3,2,0.01),(3,4,0.03),(3,5,1.00),(3,6,1.00),                         -- 柠檬水
+ (4,3,0.05),(4,5,1.00);                                                -- 圣代

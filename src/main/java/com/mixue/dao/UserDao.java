@@ -13,7 +13,7 @@ import com.mixue.bean.User;
 
 public class UserDao {
 	private static final String COLS="id,username,password,salt,real_name,phone,role,"
-			+ "store_id,region,status,must_change_pwd,created_at";
+			+ "store_id,region,status,leave_time,must_change_pwd,created_at";
 	
 	public static User findByUsername(String username) {
 		String sql="select "+COLS+" from sys_user where username= ? limit 1";
@@ -54,6 +54,8 @@ public class UserDao {
 		u.setStoreId(rs.wasNull() ? null : storeId);
 		u.setRegion(rs.getString("region"));
 		u.setStatus(rs.getInt("status"));
+		Timestamp leaveTs = rs.getTimestamp("leave_time");
+		u.setLeaveTime(leaveTs == null ? null : leaveTs.toLocalDateTime());
 		u.setMustChangePwd(rs.getInt("must_change_pwd"));
 		Timestamp ts = rs.getTimestamp("created_at");
 		u.setCreatedAt(ts == null ? null : ts.toLocalDateTime());
@@ -102,7 +104,7 @@ public class UserDao {
 	public static List<User> search(String keyword,String region,Integer storeId){
 		StringBuilder sql=new StringBuilder("select u.id,u.username,u.password,u.salt,"
 				+ "u.real_name,u.phone,u.role,u.store_id,"
-				+ "u.region,u.status,u.must_change_pwd,u.created_at "
+				+ "u.region,u.status,u.leave_time,u.must_change_pwd,u.created_at "
 				+ "from sys_user u left join store s on u.store_id=s.id where 1=1");
 		List<Object> args=new ArrayList<>();
 		if(region!=null) {
@@ -159,7 +161,7 @@ public class UserDao {
 	
 	public static int insert(User u) {
 		String sql="insert into sys_user(username,password,salt,real_name,phone,role,"
-				+ "store_id,region,status,must_change_pwd) values(?,?,?,?,?,?,?,?,?,?)";
+				+ "store_id,region,status,must_change_pwd,leave_time) values(?,?,?,?,?,?,?,?,?,?,?)";
 		try (Connection con = DBUtil.getConnection();
 				 PreparedStatement ps = con.prepareStatement(sql)) {
 				ps.setString(1, u.getUsername());
@@ -176,6 +178,11 @@ public class UserDao {
 				ps.setString(8, u.getRegion());
 				ps.setInt(9, u.getStatus());
 				ps.setInt(10, u.getMustChangePwd());
+				if (u.getLeaveTime() == null) {
+					ps.setNull(11, Types.TIMESTAMP);
+				} else {
+					ps.setTimestamp(11, Timestamp.valueOf(u.getLeaveTime()));
+				}
 				return ps.executeUpdate();
 			} catch (SQLException e) {
 				throw new RuntimeException("新增员工失败", e);
@@ -183,7 +190,7 @@ public class UserDao {
 	}
 	
 	public static int update(User u) {
-		String sql = "update sys_user set real_name=?,phone=?,role=?,store_id=?,region=?,status=? where id=?";
+		String sql = "update sys_user set real_name=?,phone=?,role=?,store_id=?,region=?,status=?,leave_time=? where id=?";
 		try (Connection con = DBUtil.getConnection();
 			 PreparedStatement ps = con.prepareStatement(sql)) {
 			ps.setString(1, u.getRealName());
@@ -196,10 +203,33 @@ public class UserDao {
 			}
 			ps.setString(5, u.getRegion());
 			ps.setInt(6, u.getStatus());
-			ps.setInt(7, u.getId());
+			if (u.getLeaveTime() == null) {
+				ps.setNull(7, Types.TIMESTAMP);
+			} else {
+				ps.setTimestamp(7, Timestamp.valueOf(u.getLeaveTime()));
+			}
+			ps.setInt(8, u.getId());
 			return ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new RuntimeException("修改员工失败", e);
+		}
+	}
+
+	/** 办理离职（status=0 + 记录离职时间）或复职（status=1 + 清空离职时间） */
+	public static int updateStatus(int id, int status, java.time.LocalDateTime leaveTime) {
+		String sql = "update sys_user set status=?,leave_time=? where id=?";
+		try (Connection con = DBUtil.getConnection();
+			 PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setInt(1, status);
+			if (leaveTime == null) {
+				ps.setNull(2, Types.TIMESTAMP);
+			} else {
+				ps.setTimestamp(2, Timestamp.valueOf(leaveTime));
+			}
+			ps.setInt(3, id);
+			return ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new RuntimeException("修改员工状态失败", e);
 		}
 	}
 	
@@ -273,18 +303,6 @@ public class UserDao {
 			return ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new RuntimeException("修改用户名失败", e);
-		}
-	}
-
-	/** 物理删除员工（真正从库中删除） */
-	public static int deleteById(int id) {
-		String sql = "delete from sys_user where id=?";
-		try (Connection con = DBUtil.getConnection();
-				PreparedStatement ps = con.prepareStatement(sql)) {
-			ps.setInt(1, id);
-			return ps.executeUpdate();
-		} catch (SQLException e) {
-			throw new RuntimeException("删除员工失败", e);
 		}
 	}
 }
