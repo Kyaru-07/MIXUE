@@ -232,6 +232,50 @@ public class UserService {
 		return UserDao.resetPassword(id, hash, salt) == 1 ? null : "重置密码失败，请重试";
 	}
 	
+	/** 真正开除：从 sys_user 物理删除，不再是停用 */
+	public static String delete(User operator, int id) {
+		Role op = Role.of(operator == null ? null : operator.getRole());
+		if (op == null || !op.can(Perm.EMP_EDIT)) {
+			return "当前角色没有员工管理权限";
+		}
+		User target = UserDao.findById(id);
+		if (target == null) {
+			return "员工不存在";
+		}
+		if (!canManage(operator, target)) {
+			return "只能管理职责范围内的员工";
+		}
+		if (target.getId() == operator.getId()) {
+			return "不能删除自己";
+		}
+		if ("REGION".equals(target.getRole()) && target.getRegion() != null
+				&& (StoreDao.countByRegion(target.getRegion()) > 0
+						|| UserDao.countByRegion(target.getRegion(), target.getId()) > 0)) {
+			return "该区域下还有门店或在职员工，不能删除区域经理";
+		}
+		return UserDao.deleteById(id) == 1 ? null : "删除员工失败，请重试";
+	}
+	
+	/** 个人信息页：修改自己的用户名 */
+	public static String changeUsername(User user, String newUsername) {
+		String name = trim(newUsername);
+		String err = Validate.checkUsername(name);
+		if (err != null) {
+			return err;
+		}
+		if (name.equals(user.getUsername())) {
+			return "新用户名与原用户名相同";
+		}
+		if (UserDao.existsUsername(name, user.getId())) {
+			return "该用户名已被占用";
+		}
+		if (UserDao.updateUsername(user.getId(), name) != 1) {
+			return "修改用户名失败，请重试";
+		}
+		user.setUsername(name);
+		return null;
+	}
+	
 	private static boolean canManage(User operator,User target) {
 		Role op=Role.of(operator==null?null:operator.getRole());
 		Role tg=Role.of(target==null?null:target.getRole());

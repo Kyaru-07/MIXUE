@@ -262,4 +262,29 @@ public class UserDao {
 			throw new RuntimeException("统计区域员工失败",e);
 		}
 	}
+
+	/** 修改用户名（仅用户名，其它字段不动） */
+	public static int updateUsername(int id, String username) {
+		String sql = "update sys_user set username=? where id=?";
+		try (Connection con = DBUtil.getConnection();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, username);
+			ps.setInt(2, id);
+			return ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new RuntimeException("修改用户名失败", e);
+		}
+	}
+
+	/** 物理删除员工（真正从库中删除） */
+	public static int deleteById(int id) {
+		String sql = "delete from sys_user where id=?";
+		try (Connection con = DBUtil.getConnection();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setInt(1, id);
+			return ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new RuntimeException("删除员工失败", e);
+		}
+	}
 }

@@ -90,6 +90,15 @@ public class EmployeeServlet extends HttpServlet {
                 uid = 0;
             }
         }
+        if ("delete".equals(req.getParameter("action"))) {
+            String error = UserService.delete(operator, uid);
+            if (error != null) {
+                showList(req, resp, operator, error);
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/secure/employeeList?msg=2");
+            return;
+        }
         if ("reset".equals(req.getParameter("action"))) {
             String error = UserService.resetPassword(operator, uid);
             if (error != null) {
@@ -122,6 +131,16 @@ public class EmployeeServlet extends HttpServlet {
             return;
         }
         resp.sendRedirect(req.getContextPath() + "/secure/employeeList?msg=1");
+    }
+
+    /** 删除等操作失败时回到列表页并把原因显示出来 */
+    private void showList(HttpServletRequest req, HttpServletResponse resp, User operator, String error)
+            throws ServletException, IOException {
+        req.setAttribute("keyword", "");
+        req.setAttribute("list", UserService.list(operator, ""));
+        req.setAttribute("storeNames", StoreService.storeNames());
+        req.setAttribute("error", error);
+        req.getRequestDispatcher("/secure/employeeList.jsp").forward(req, resp);
     }
 
     private void fail(HttpServletRequest req, HttpServletResponse resp, User operator,

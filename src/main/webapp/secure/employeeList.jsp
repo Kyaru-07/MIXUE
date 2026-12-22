@@ -14,7 +14,8 @@
     <div class="card">
         <h1>员工管理</h1>
         <p class="sub">${sessionScope.loginUser.role == 'BOSS' ? '全部门店员工' : (sessionScope.loginUser.role == 'REGION' ? '仅显示本区域的店长' : '仅显示区域经理、采购经理和店长')}</p>
-        <div class="msg ok"><%= "1".equals(request.getParameter("msg")) ? "操作成功" : "" %></div>
+        <div class="msg ok"><%= "1".equals(request.getParameter("msg")) ? "操作成功" : ("2".equals(request.getParameter("msg")) ? "删除成功" : "") %></div>
+        <div class="msg error"><%= request.getAttribute("error") == null ? "" : request.getAttribute("error") %></div>
         <form class="search" method="get" action="${pageContext.request.contextPath}/secure/employeeList">
             <span>关键字</span>
             <input type="text" name="keyword" value="<%= request.getAttribute("keyword") == null ? "" : request.getAttribute("keyword") %>" placeholder="用户名 / 姓名 / 电话">
@@ -45,7 +46,14 @@
                 <td><%= r == null ? u.getRole() : r.getLabel() %></td>
                 <td><%= "REGION".equals(u.getRole()) ? (u.getRegion() == null ? "" : u.getRegion()) : storeName %></td>
                 <td><%= u.getStatus() == 1 ? "在职" : "已停用" %></td>
-                <td class="ops"><a href="${pageContext.request.contextPath}/secure/employeeEdit?id=<%= u.getId() %>">编辑</a></td>
+                <td class="ops"><a href="${pageContext.request.contextPath}/secure/employeeEdit?id=<%= u.getId() %>">编辑</a>
+                    <form method="post" action="${pageContext.request.contextPath}/secure/employeeEdit"
+                          onsubmit="return confirm('确定要开除「<%= u.getRealName() == null ? u.getUsername() : u.getRealName() %>」吗？该操作会直接从数据库删除，无法恢复。');">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="<%= u.getId() %>">
+                        <button type="submit" class="link-danger">开除</button>
+                    </form>
+                </td>
             </tr>
 <%
         }

@@ -49,6 +49,7 @@ public class AuthFilter implements Filter{
 	        // 报表与密码
 	        RULES.put("/secure/reportDaily", Perm.REPORT_VIEW);
 	        RULES.put("/secure/password",    Perm.PWD_CHANGE);
+	        RULES.put("/secure/profile",     Perm.PWD_CHANGE);
 	    }
 	 
 	 @Override
