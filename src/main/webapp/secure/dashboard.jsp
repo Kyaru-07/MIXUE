@@ -37,7 +37,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>驾驶舱</title>
+<title>首页</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="page page-wide">
     <div class="card">
-        <h1>驾驶舱</h1>
+        <h1>首页</h1>
         <p class="sub"><%= me.getRealName() %>（<%= myRole.getLabel() %>），欢迎回来</p>
 
         <% if (loadError != null) { %>

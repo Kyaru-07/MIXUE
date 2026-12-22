@@ -26,7 +26,7 @@ public enum Role {
         return label;
     }
 
-    /** 只有老板登录后进驾驶舱，其余角色进各自的工作台 */
+    /** 首页按身份区分：老板进数据概览（dashboard.jsp），其余角色进业务选择（home.jsp） */
     public boolean isDashboardHome() {
         return this == BOSS;
     }

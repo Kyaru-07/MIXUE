@@ -4,7 +4,7 @@ package com.mixue.bean;
  * 权限点，菜单、路由拦截、Service 判断都用它。
  */
 public enum Perm {
-    DASHBOARD_VIEW("驾驶舱"),
+    DASHBOARD_VIEW("首页"),
     STORE_EDIT("门店维护"),
     EMP_CREATE("员工新增"),
     EMP_EDIT("员工修改"),

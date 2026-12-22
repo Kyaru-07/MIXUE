@@ -13,7 +13,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>业务选择</title>
+<title>首页</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
@@ -21,8 +21,8 @@
 <%@ include file="/common/nav.jspf" %>
 <div class="page page-wide">
     <div class="card">
-        <h1>业务选择</h1>
-        <p class="sub"><%= me == null ? "" : me.getRealName() %>，请选择要办理的业务</p>
+        <h1>首页</h1>
+        <p class="sub"><%= me == null ? "" : me.getRealName() %>（<%= myRole == null ? "" : myRole.getLabel() %>），请选择要办理的业务</p>
         <div class="actions">
 <% for (MenuItem m : items) { %>
             <a class="btn btn-secondary" href="${pageContext.request.contextPath}<%= m.getPath() %>"><%= m.getLabel() %></a>

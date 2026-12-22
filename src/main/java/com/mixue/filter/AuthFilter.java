@@ -22,7 +22,7 @@ public class AuthFilter implements Filter{
 	private static final Map<String,Perm> RULES=new LinkedHashMap<>();
 	
 	 static {
-	        // 驾驶舱
+	        // 首页（老板数据概览）
 	        RULES.put("/secure/dashboard.jsp", Perm.DASHBOARD_VIEW);
 	        // 门店
 	        RULES.put("/secure/storeList",  Perm.STORE_EDIT);
