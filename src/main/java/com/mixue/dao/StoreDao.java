@@ -44,6 +44,28 @@ public class StoreDao {
 		return out;
 	}
 	
+	/** 库存管理筛选下拉用：全部（或指定）区域的去重列表，按名称排序 */
+	public static List<String> listRegions(String region) {
+		List<String> out = new ArrayList<>();
+		String sql = "select distinct region from store"
+				+ (region == null ? "" : " where region=?")
+				+ " order by region";
+		try(Connection c=DBUtil.getConnection();
+				PreparedStatement ps=c.prepareStatement(sql)){
+			if(region!=null) {
+				ps.setString(1,region);
+			}
+			try(ResultSet rs=ps.executeQuery()){
+				while(rs.next()) {
+					out.add(rs.getString(1));
+				}
+			}
+		}catch(SQLException e) {
+			throw new RuntimeException("查询区域列表失败",e);
+		}
+		return out;
+	}
+
 	/** 统计某区域下的门店数，用于判断区域经理的区域能否改名/取消 */
 	public static int countByRegion(String region) {
 		String sql="select count(*) from store where region=?";

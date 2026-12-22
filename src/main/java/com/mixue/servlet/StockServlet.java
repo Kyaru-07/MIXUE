@@ -14,6 +14,7 @@ import com.mixue.service.MaterialService;
 import com.mixue.service.StockService;
 import com.mixue.service.StoreService;
 import com.mixue.service.SupplierService;
+import com.mixue.dao.StoreDao;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -54,16 +55,26 @@ public class StockServlet extends HttpServlet{
 				}
 				req.setAttribute("materials", materialService.list());
 				req.setAttribute("stores",storeChoices(user));
+				// 区域/门店筛选：仅 ALL 范围（老板/人事/采购）显示双筛选；REGION（区域经理）只有一个区域，仅显示门店筛选
+				String filterRegion = null;
 				Integer filterStore = null;
+				if (scope == Scope.ALL) {
+					String pickedRegion = trim(req.getParameter("region"));
+					if (pickedRegion != null && !pickedRegion.isEmpty()) {
+						filterRegion = pickedRegion;
+					}
+					req.setAttribute("regions", StoreDao.listRegions(null));
+				}
 				if (scope == Scope.ALL || scope == Scope.REGION) {
 					int picked = parseInt(req.getParameter("store"));
 					if (picked > 0) {
 						filterStore = picked;
 					}
 				}
+				req.setAttribute("filterRegion", filterRegion);
 				req.setAttribute("filterStore", filterStore);
-				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion(), filterStore));
-	            req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20, filterStore));
+				req.setAttribute("list", service.list(scope, user.getStoreId(), user.getRegion(), filterStore, filterRegion));
+	            req.setAttribute("logs", service.logs(scope, user.getStoreId(), user.getRegion(), 20, filterStore, filterRegion));
 	            forward(req, resp, "/secure/stockList.jsp");
 			}catch (SQLException e) {
 	            throw new ServletException(e);

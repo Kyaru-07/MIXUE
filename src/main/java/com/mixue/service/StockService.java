@@ -21,13 +21,20 @@ public class StockService {
 		return dao.listByScope(scope, storeId, region);
 	}
 	public List<StockView> list(Scope scope, Integer storeId, String region, Integer filterStore) throws SQLException {
-		return dao.listByScope(scope, storeId, region, filterStore);
+		return dao.listByScope(scope, storeId, region, filterStore, null);
+	}
+	/** 库存管理页筛选：filterRegion 仅 ALL 范围生效 */
+	public List<StockView> list(Scope scope, Integer storeId, String region, Integer filterStore, String filterRegion) throws SQLException {
+		return dao.listByScope(scope, storeId, region, filterStore, filterRegion);
 	}
 	public List<StockLog> logs(Scope scope, Integer storeId, String region, int limit) throws SQLException{
-		return dao.listLogs(scope, storeId, region, limit);
+		return dao.listLogs(scope, storeId, region, limit, null, null);
 	}
 	public List<StockLog> logs(Scope scope, Integer storeId, String region, int limit, Integer filterStore) throws SQLException{
-		return dao.listLogs(scope, storeId, region, limit, filterStore);
+		return dao.listLogs(scope, storeId, region, limit, filterStore, null);
+	}
+	public List<StockLog> logs(Scope scope, Integer storeId, String region, int limit, Integer filterStore, String filterRegion) throws SQLException{
+		return dao.listLogs(scope, storeId, region, limit, filterStore, filterRegion);
 	}
 	
 	public String stockIn(int storeId, int materialId, int supplierId, BigDecimal qty, int operatorId, String  remark) throws SQLException{

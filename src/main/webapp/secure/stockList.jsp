@@ -1,13 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
-<%@ page import="com.mixue.bean.Role,com.mixue.bean.Perm,com.mixue.bean.User" %>
+<%@ page import="com.mixue.bean.Role,com.mixue.bean.Perm,com.mixue.bean.User,com.mixue.bean.Scope" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <%
     User su = (User) session.getAttribute("loginUser");
     Role sr = su == null ? null : Role.of(su.getRole());
     boolean canIn = sr != null && sr.can(Perm.STOCK_IN);
     boolean canAdjust = sr != null && sr.can(Perm.STOCK_ADJUST);
-    boolean canFilter = sr == Role.BOSS || sr == Role.REGION;
+    // 区域筛选：只有能看多个区域的人（ALL 范围：老板/人事/采购）才有；门店筛选：能看多个门店的人（ALL + REGION）
+    boolean canFilterRegion = su != null && Scope.of(sr) == Scope.ALL;
+    boolean canFilterStore = canFilterRegion || sr == Role.REGION;
 %>
 <!DOCTYPE html>
 <html>
@@ -27,8 +29,17 @@
         <div class="msg ok">${param.ok=='1'?'保存成功':''}</div>
         <div class="msg error">${not empty message and empty errorField ? message : ''}</div>
 
-<% if (canFilter) { %>
+<% if (canFilterStore) { %>
         <form class="search" method="get" action="${ctx}/secure/stockList">
+<% if (canFilterRegion) { %>
+            <span>区域</span>
+            <select name="region">
+                <option value="">全部区域</option>
+                <c:forEach var="r" items="${regions}">
+                    <option value="${r}" ${filterRegion==r?'selected':''}>${r}</option>
+                </c:forEach>
+            </select>
+<% } %>
             <span>门店</span>
             <select name="store">
                 <option value="">全部门店</option>

@@ -15,11 +15,11 @@ import com.mixue.bean.StockView;
 
 public class StockDao {
 	public List<StockView> listByScope(Scope scope, Integer storeId, String region) throws SQLException {
-		return listByScope(scope, storeId, region, null);
+		return listByScope(scope, storeId, region, null, null);
 	}
 
-	/** filterStore：老板/区域经理下拉筛选的门店，null 表示全部门店（需 > 0 才生效） */
-	public List<StockView> listByScope(Scope scope, Integer storeId, String region, Integer filterStore) throws SQLException {
+	/** filterRegion / filterStore：库存管理页筛选（仅 ALL 范围生效），null 表示不过滤 */
+	public List<StockView> listByScope(Scope scope, Integer storeId, String region, Integer filterStore, String filterRegion) throws SQLException {
 		String sql = "SELECT k.id, k.store_id, k.material_id, k.qty,"
                 + " s.name AS store_name, m.name AS material_name,"
                 + " m.unit, m.warn_qty, m.unit_price"
@@ -28,13 +28,17 @@ public class StockDao {
                 + " JOIN material m ON m.id = k.material_id"
                 + " WHERE 1 = 1" + scopeSql(scope)
                 + (filterStore != null && filterStore > 0 ? " AND k.store_id = ?" : "")
+                + (filterRegion != null && !filterRegion.isEmpty() && scope == Scope.ALL ? " AND s.region = ?" : "")
                 + " ORDER BY k.store_id, k.material_id";
         List<StockView> rows = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = bindScope(ps, 1, scope, storeId, region);
             if (filterStore != null && filterStore > 0) {
-                ps.setInt(i, filterStore);
+                ps.setInt(i++, filterStore);
+            }
+            if (filterRegion != null && !filterRegion.isEmpty() && scope == Scope.ALL) {
+                ps.setString(i, filterRegion);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -116,10 +120,10 @@ public class StockDao {
 	}
 
 	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit) throws SQLException {
-		return listLogs(scope, storeId, region, limit, null);
+		return listLogs(scope, storeId, region, limit, null, null);
 	}
 
-	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit, Integer filterStore) throws SQLException {
+	public List<StockLog> listLogs(Scope scope, Integer storeId, String region, int limit, Integer filterStore, String filterRegion) throws SQLException {
 		String sql = "SELECT l.id, l.store_id, l.material_id, l.change_qty, l.type, l.supplier_id, l.ref_id,"
                 + " l.operator_id, l.remark, l.created_at,"
                 + " s.name AS store_name, m.name AS material_name, sp.name AS supplier_name"
@@ -129,6 +133,7 @@ public class StockDao {
                 + " LEFT JOIN supplier sp ON sp.id = l.supplier_id"
                 + " WHERE 1 = 1" + scopeSql(scope)
                 + (filterStore != null && filterStore > 0 ? " AND l.store_id = ?" : "")
+                + (filterRegion != null && !filterRegion.isEmpty() && scope == Scope.ALL ? " AND s.region = ?" : "")
                 + " ORDER BY l.created_at DESC, l.id DESC"
                 + " LIMIT ?";
         List<StockLog> rows = new ArrayList<>();
@@ -137,6 +142,9 @@ public class StockDao {
             int i = bindScope(ps, 1, scope, storeId, region);
             if (filterStore != null && filterStore > 0) {
                 ps.setInt(i++, filterStore);
+            }
+            if (filterRegion != null && !filterRegion.isEmpty() && scope == Scope.ALL) {
+                ps.setString(i++, filterRegion);
             }
             ps.setInt(i, limit);
             try (ResultSet rs = ps.executeQuery()) {
