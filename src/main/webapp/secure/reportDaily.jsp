@@ -17,11 +17,19 @@
 		<p class="sub">统计区间：${from} ~ ${to}（${spanLabel}）；老板看全司，区域经理看本区（口径由登录人决定）</p>
 
 		<form class="search" method="get" action="${ctx}/secure/reportDaily">
-			<select name="span" onchange="this.form.submit()">
-				<option value="today" ${span=='today'?'selected':''}>当天</option>
-				<option value="7" ${span=='7'?'selected':''}>近 7 天</option>
-				<option value="30" ${span=='30'?'selected':''}>近 30 天</option>
+			<select name="mode" onchange="this.form.submit()">
+				<option value="day" ${mode=='month'?'':'selected'}>按日</option>
+				<option value="month" ${mode=='month'?'selected':''}>按月</option>
 			</select>
+			<c:choose>
+				<c:when test="${mode=='month'}">
+					<input type="month" name="month" value="${selMonth}" onchange="this.form.submit()">
+				</c:when>
+				<c:otherwise>
+					<input type="date" name="date" value="${selDate}" onchange="this.form.submit()">
+				</c:otherwise>
+			</c:choose>
+			<noscript><button type="submit">查询</button></noscript>
 		</form>
 
 		<table class="table-users">

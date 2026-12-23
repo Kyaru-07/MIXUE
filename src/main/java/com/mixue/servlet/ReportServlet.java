@@ -3,6 +3,8 @@ package com.mixue.servlet;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 
 import com.mixue.bean.Role;
 import com.mixue.bean.Scope;
@@ -31,24 +33,44 @@ public class ReportServlet extends HttpServlet {
 		Scope scope = Scope.of(Role.of(user.getRole()));
 		Integer staffId = scope == Scope.SELF ? user.getId() : null;
 
-		// 时间跨度：today（当天）/ 7（近 7 天，含当天）/ 30（近 30 天，含当天）
-		String span = req.getParameter("span");
+		// 统计方式：按日（选择某个日期，统计当天）/ 按月（选择某个月，统计整月）
 		LocalDate today = LocalDate.now();
-		LocalDate to = today;
+		String mode = "month".equals(req.getParameter("mode")) ? "month" : "day";
 		LocalDate from;
+		LocalDate to;
 		String spanLabel;
-		if ("7".equals(span)) {
-			from = today.minusDays(6);
-			spanLabel = "近 7 天";
-		} else if ("30".equals(span)) {
-			from = today.minusDays(29);
-			spanLabel = "近 30 天";
+		String selDate;
+		String selMonth;
+		if ("month".equals(mode)) {
+			YearMonth ym;
+			try {
+				String month = req.getParameter("month");
+				ym = (month == null || month.isEmpty()) ? YearMonth.from(today) : YearMonth.parse(month);
+			} catch (DateTimeParseException e) {
+				ym = YearMonth.from(today);
+			}
+			from = ym.atDay(1);
+			to = ym.atEndOfMonth();
+			spanLabel = "按月";
+			selMonth = ym.toString();
+			selDate = today.toString();
 		} else {
-			span = "today";
-			from = today;
-			spanLabel = "当天";
+			LocalDate day;
+			try {
+				String date = req.getParameter("date");
+				day = (date == null || date.isEmpty()) ? today : LocalDate.parse(date);
+			} catch (DateTimeParseException e) {
+				day = today;
+			}
+			from = day;
+			to = day;
+			spanLabel = "按日";
+			selDate = day.toString();
+			selMonth = YearMonth.from(day).toString();
 		}
-		req.setAttribute("span", span);
+		req.setAttribute("mode", mode);
+		req.setAttribute("selDate", selDate);
+		req.setAttribute("selMonth", selMonth);
 		req.setAttribute("spanLabel", spanLabel);
 		req.setAttribute("from", from.toString());
 		req.setAttribute("to", to.toString());
