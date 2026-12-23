@@ -19,8 +19,6 @@
 	<div class="card">
 		<h1><%= mustChange ? "首次登录：请修改初始密码" : "修改密码" %></h1>
 		<p class="sub"><%= mustChange ? "新入职首次登陆，请设置自己的新密码。" : "" %>密码规则：至少 8 位，含 2 个字母（1 个大写、1 个小写）和 2 个数字</p>
-		<div class="msg ok">${requestScope.ok}</div>
-		<div class="msg error">${empty requestScope.errorField?requestScope.error:''}</div>
 		
 		<form id="passwordForm" method="post" action="${pageContext.request.contextPath}/secure/password">
 <% if (!mustChange) { %>
@@ -45,7 +43,8 @@
 				<span class="hint ${requestScope.errorField=='confirmPassword'?'error':'' }" id="confirmPasswordHint">
 				${requestScope.errorField=='confirmPassword'?requestScope.error: ''} </span>
 			</div>
-			
+			<div class="msg ok msg-plain">${requestScope.ok}</div>
+			<div class="msg error msg-plain">${empty requestScope.errorField?requestScope.error:''}</div>
 			<div class="actions">
 				<button class="btn" type="submit">确 认 修 改</button>
 <% if (!mustChange) { %>

@@ -5,7 +5,7 @@
 	if(!form){
 		return;
 	}
-	var ctx=form.action.replace(/\/secure\/password.*$/,'');
+	var ctx=(form.getAttribute('action')||'').replace(/\/secure\/[^\/]+$/,'');
 
 	function hintOf(input){
 		return document.getElementById(input.id+'Hint');

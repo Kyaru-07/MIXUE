@@ -50,7 +50,7 @@ h1 { margin: 0 0 6px; font-size: 22px; }
 
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
 
-/* ============ 页首提示条 ============ */
+/* ============ 提示条 ============ */
 .msg {
     margin: 0 0 18px;
     padding: 10px 14px;
@@ -61,6 +61,13 @@ h1 { margin: 0 0 6px; font-size: 22px; }
 .msg.error { background: #fdeceb; border: 1px solid #f5c6c2; color: #c0392b; }
 .msg.ok    { background: #eaf7ee; border: 1px solid #bfe6cd; color: #1e8449; }
 .msg:empty { display: none; }   /* 没内容就整条不占位 */
+.msg.msg-plain {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
 
 /* ============ 输入行：输入框 + 右边提示 ============ */
 .row {

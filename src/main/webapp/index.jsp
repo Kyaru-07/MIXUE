@@ -13,10 +13,6 @@
 	<h1>蜜雪冰城企业管理系统</h1>
 	<p class="sub">请输入账号和密码</p>
 	
-	<div class="msg ok">${param.logout=='1'?'已安全退出登录':'' }</div>
-		
-	<div class="msg error">${param.error=='illegal'?'非法访问，请登录' : '' }</div>
-	
 	<form id="loginForm" method="post"
 		action="${pageContext.request.contextPath}/login">
 		<input type="hidden" name="from" value="${param.from}">
@@ -38,6 +34,8 @@
 				${requestScope.errorField=='password'?requestScope.message:'' }
 				</span>
 		</div>
+		<div class="msg ok msg-plain">${param.logout=='1'?'已安全退出登录':'' }</div>
+		<div class="msg error msg-plain">${param.error=='illegal'?'非法访问，请登录' : '' }</div>
 		<div class="actions">
 			<button class="btn" type="submit">登 录</button>
 		</div>
